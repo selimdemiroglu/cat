@@ -833,8 +833,8 @@
             </svg>
           </span>
           <div>
-            <p class="zoom-kicker">MAKRO → ATOMİK ÖLÇEK LABORATUVARI</p>
-            <h2 id="zoom-modal-title">Afrika Aslanı — Atoma Kadar Yakınlaştırma</h2>
+            <p class="zoom-kicker">MAKRO → ATOMALTI → PLANCK ÖLÇEĞİ LABORATUVARI</p>
+            <h2 id="zoom-modal-title">Afrika Aslanı — Atoma ve Ötesine Yakınlaştırma</h2>
           </div>
         </div>
 
@@ -862,17 +862,17 @@
             </div>
             <div class="zoom-readout">
               <span>KATMAN</span>
-              <strong id="zoom-stage-readout">1 / 7 • Canlı Hayvan</strong>
+              <strong id="zoom-stage-readout">1 / 12 • Canlı Hayvan</strong>
             </div>
           </div>
 
-          <div class="zoom-wheel-hint" id="zoom-wheel-hint">İmleç noktasına yakınlaştır • Sürükle: Gezin / 3D Döndür • Çift tıkla: Yakınlaş</div>
+          <div class="zoom-wheel-hint" id="zoom-wheel-hint">İmleç noktasına harbi yakınlaştır • Sürükle: Gezin / 3D Döndür • Çift tıkla: Derinleş</div>
         </div>
 
         <!-- Sağ Bilimsel Açıklama Paneli -->
         <aside class="zoom-info-panel">
           <p class="zoom-info-kicker" id="zoom-info-kicker">SEVİYE 01 • MAKRO GÖRÜNÜM</p>
-          <h3 id="zoom-info-title">Canlı Kürk &amp; Anatomi</h3>
+          <h3 id="zoom-info-title">Canlı Hayvan ve Dış Anatomi</h3>
           <p id="zoom-info-desc"></p>
 
           <div class="zoom-species-note" id="zoom-species-note"></div>
@@ -885,25 +885,30 @@
         </aside>
       </div>
 
-      <!-- Alt Sürekli Logaritmik Zoom Çubuğu & 6 Katman Sekmesi -->
+      <!-- Alt Sürekli Logaritmik Zoom Çubuğu & 12 Katman Sekmesi -->
       <div class="zoom-controls-bar">
         <input
           type="range"
           id="zoom-slider"
           min="0"
-          max="100"
-          step="0.1"
+          max="120"
+          step="0.05"
           value="0"
-          aria-label="Yakınlaştırma seviyesi (Makrodan Atoma)"
+          aria-label="Yakınlaştırma seviyesi (Makrodan Planck Ötesine)"
         />
         <div class="zoom-stage-tabs" id="zoom-stage-tabs">
           <button class="zoom-stage-btn active" data-zoom-target="0" type="button">1. Hayvan (1×)</button>
-          <button class="zoom-stage-btn" data-zoom-target="21" type="button">2. Kürk &amp; Kıl</button>
-          <button class="zoom-stage-btn" data-zoom-target="37" type="button">3. Kemik &amp; İskelet</button>
-          <button class="zoom-stage-btn" data-zoom-target="53" type="button">4. Canlı Hücre</button>
-          <button class="zoom-stage-btn" data-zoom-target="68" type="button">5. DNA Sarmalı</button>
-          <button class="zoom-stage-btn" data-zoom-target="82" type="button">6. Moleküller</button>
-          <button class="zoom-stage-btn" data-zoom-target="97" type="button">7. Karbon Atomu</button>
+          <button class="zoom-stage-btn" data-zoom-target="17" type="button">2. Kürk &amp; Kıl</button>
+          <button class="zoom-stage-btn" data-zoom-target="28" type="button">3. Kütikül &amp; Melanin</button>
+          <button class="zoom-stage-btn" data-zoom-target="39" type="button">4. Kemik &amp; Damar</button>
+          <button class="zoom-stage-btn" data-zoom-target="50" type="button">5. Canlı Hücre</button>
+          <button class="zoom-stage-btn" data-zoom-target="61" type="button">6. Kromozom</button>
+          <button class="zoom-stage-btn" data-zoom-target="71" type="button">7. DNA Sarmalı</button>
+          <button class="zoom-stage-btn" data-zoom-target="81" type="button">8. Moleküller</button>
+          <button class="zoom-stage-btn" data-zoom-target="91" type="button">9. Karbon Atomu</button>
+          <button class="zoom-stage-btn" data-zoom-target="100" type="button">10. Kuark &amp; Gluon</button>
+          <button class="zoom-stage-btn" data-zoom-target="109" type="button">11. Planck &amp; Sicim</button>
+          <button class="zoom-stage-btn zoom-stage-finale" data-zoom-target="119" type="button">12. ??? (∞×)</button>
         </div>
       </div>
     </div>
