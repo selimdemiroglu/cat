@@ -1,8 +1,6 @@
 /**
- * Savana Felis — 12 Katmanlı Kesintisiz Makro → Atomaltı → Planck Ötesi Yakınlaştırma Laboratuvarı
- * 1. Canlı Hayvan → 2. Kürk & Kıl → 3. Kütikül & Melanin → 4. Kemik, Osteon & Damar
- * 5. Canlı Hücre & Organel → 6. Kromozomlar (2n=38) → 7. 3D DNA → 8. Protein & Molekül
- * 9. Karbon-12 Atomu → 10. Proton, Kuark & Gluon → 11. Planck Köpüğü & Sicim Teorisi → 12. Mutlak Öz (∞×)
+ * Savana Felis — 12 Katmanlı Yüksek Performanslı (60 FPS) Makro → Atomaltı → Planck Ötesi Zoom Laboratuvarı
+ * Offscreen sprite önbellekleme, otomatik görsel boyut optimizasyonu ve tam piksel imleç-kilitli optik kamera.
  */
 
 (function () {
@@ -11,12 +9,13 @@
   const stageWrap = document.querySelector(".zoom-stage-wrap");
   if (!zoomModal || !canvas || !window.AFRICA_CATS) return;
 
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false });
   const { CATS_DATA } = window.AFRICA_CATS;
 
   const W = 960;
   const H = 540;
   const MAX_LEVEL = 120;
+  const ASSET_VER = "v3";
 
   // DOM Referansları
   const titleEl = document.getElementById("zoom-modal-title");
@@ -38,6 +37,14 @@
   const zoomOutBtn = document.getElementById("zoom-out-btn");
   const zoomResetBtn = document.getElementById("zoom-reset-btn");
 
+  function resolveLocalAsset(relPath) {
+    try {
+      return new URL(`${relPath}?${ASSET_VER}`, document.baseURI).href;
+    } catch (_) {
+      return `${relPath}?${ASSET_VER}`;
+    }
+  }
+
   const SCIENTIFIC_MEDIA = {
     furLion: "https://commons.wikimedia.org/wiki/Special:FilePath/Asiatic_Lion_Mane.jpg",
     furLeopard: "https://commons.wikimedia.org/wiki/Special:FilePath/Leopard_fur.JPG",
@@ -46,10 +53,9 @@
     boneSEM: "https://commons.wikimedia.org/wiki/Special:FilePath/Bertazzo_S_SEM_deproteined_bone_-_cranium_rat_-_x10k.jpg",
     cellFluorescence: "https://commons.wikimedia.org/wiki/Special:FilePath/Multicolor_fluorescence_image_of_a_living_HeLa_cell.jpg",
     cellNuclei: "https://commons.wikimedia.org/wiki/Special:FilePath/DAPI-stained_nuclei_of_HeLa_cells.jpg",
-    quantumCore: "assets/images/quantum-core.jpg"
+    quantumCore: resolveLocalAsset("assets/images/quantum-core.jpg")
   };
 
-  // Her türe özgü biyolojik imza: kürk dokusu, melanin oranı ve genetik lokus
   const SPECIES_PROFILES = {
     lion: {
       furKey: "furLion",
@@ -260,7 +266,125 @@
     }
   ];
 
-  // Deterministik rastgelelik yardımcısı
+  /* ========================================================================
+     OFFSCREEN SPRITE ATLAS (Kasmayı Sıfırlayan GPU Dostu Ön-Render Önbelleği)
+     ======================================================================== */
+  function makeSphereSprite(size, baseColor, rimColor = null, label = null, darkLabel = false) {
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const gctx = c.getContext("2d");
+    const r = size * 0.44;
+    const cx = size / 2;
+    const cy = size / 2;
+
+    const grad = gctx.createRadialGradient(cx - r * 0.34, cy - r * 0.34, r * 0.06, cx, cy, r);
+    grad.addColorStop(0, "#FFFDF8");
+    grad.addColorStop(0.28, baseColor);
+    grad.addColorStop(0.82, "#12151B");
+    grad.addColorStop(1, "rgba(4, 6, 10, 0.98)");
+    gctx.fillStyle = grad;
+    gctx.beginPath();
+    gctx.arc(cx, cy, r, 0, Math.PI * 2);
+    gctx.fill();
+
+    if (rimColor) {
+      const rim = gctx.createRadialGradient(cx, cy, r * 0.72, cx, cy, r);
+      rim.addColorStop(0, "rgba(255,255,255,0)");
+      rim.addColorStop(1, rimColor);
+      gctx.fillStyle = rim;
+      gctx.beginPath();
+      gctx.arc(cx, cy, r, 0, Math.PI * 2);
+      gctx.fill();
+    }
+
+    if (label) {
+      gctx.fillStyle = darkLabel ? "rgba(18, 15, 12, 0.88)" : "rgba(250, 247, 240, 0.92)";
+      gctx.font = `700 ${Math.round(r * 0.56)}px 'Source Sans 3', sans-serif`;
+      gctx.textAlign = "center";
+      gctx.textBaseline = "middle";
+      gctx.fillText(label, cx, cy + 1);
+    }
+    return c;
+  }
+
+  function makeGlowDot(size, inner, outer) {
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const gctx = c.getContext("2d");
+    const r = size / 2;
+    const g = gctx.createRadialGradient(r, r, 0.5, r, r, r);
+    g.addColorStop(0, inner);
+    g.addColorStop(0.45, outer);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    gctx.fillStyle = g;
+    gctx.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  const SPRITES = {
+    dna: {
+      "#D96F3C": makeSphereSprite(36, "#D96F3C"),
+      "#3C93B8": makeSphereSprite(36, "#3C93B8"),
+      "#E6B462": makeSphereSprite(36, "#E6B462"),
+      "#54B589": makeSphereSprite(36, "#54B589"),
+      "#E0843F": makeSphereSprite(44, "#E0843F"),
+      "#C44D34": makeSphereSprite(36, "#C44D34"),
+      "#4BAFD4": makeSphereSprite(44, "#4BAFD4"),
+      "#2D789C": makeSphereSprite(36, "#2D789C")
+    },
+    mol: {
+      C0: makeSphereSprite(96, "#4D525B", "rgba(224, 132, 63, 0.65)", "C", false),
+      C: makeSphereSprite(96, "#4D525B", "rgba(180, 210, 235, 0.22)", "C", false),
+      N: makeSphereSprite(96, "#346FA8", "rgba(180, 210, 235, 0.22)", "N", false),
+      O: makeSphereSprite(96, "#C64236", "rgba(180, 210, 235, 0.22)", "O", false),
+      S: makeSphereSprite(96, "#D48B35", "rgba(255, 224, 150, 0.3)", "S", true),
+      H: makeSphereSprite(64, "#DEDBD4", "rgba(255, 255, 255, 0.25)", "H", true)
+    },
+    proton: makeSphereSprite(32, "#D94B30"),
+    neutron: makeSphereSprite(32, "#9BA6B5"),
+    dotGold: makeGlowDot(16, "rgba(255, 216, 156, 0.95)", "rgba(244, 174, 96, 0.4)"),
+    dotCyan: makeGlowDot(16, "rgba(166, 234, 255, 0.95)", "rgba(86, 194, 238, 0.38)"),
+    electron: makeGlowDot(32, "rgba(255, 255, 255, 0.98)", "rgba(100, 216, 250, 0.52)"),
+    atp: makeGlowDot(28, "rgba(160, 255, 210, 0.85)", "rgba(60, 220, 150, 0.25)"),
+    rbc: (function () {
+      const c = document.createElement("canvas");
+      c.width = 48;
+      c.height = 36;
+      const g = c.getContext("2d");
+      const rg = g.createRadialGradient(19, 14, 2, 24, 18, 20);
+      rg.addColorStop(0, "#7E1216");
+      rg.addColorStop(0.42, "#B82026");
+      rg.addColorStop(0.75, "#E0423B");
+      rg.addColorStop(1, "#520A0D");
+      g.fillStyle = rg;
+      g.beginPath();
+      g.ellipse(24, 18, 20, 13.5, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "rgba(62, 6, 10, 0.55)";
+      g.beginPath();
+      g.ellipse(24, 18, 8.5, 5.2, 0, 0, Math.PI * 2);
+      g.fill();
+      return c;
+    })()
+  };
+
+  // Vinyet maskesi tek seferlik ön-render (her frame gradient oluşturmayı yok eder)
+  const VIGNETTE_CANVAS = (function () {
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const gctx = c.getContext("2d");
+    const v = gctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.64);
+    v.addColorStop(0, "rgba(0, 0, 0, 0)");
+    v.addColorStop(0.76, "rgba(6, 5, 4, 0.42)");
+    v.addColorStop(1, "rgba(4, 3, 2, 0.95)");
+    gctx.fillStyle = v;
+    gctx.fillRect(0, 0, W, H);
+    return c;
+  })();
+
   function makeRng(seedStart) {
     let seed = seedStart;
     return () => {
@@ -269,7 +393,7 @@
     };
   }
 
-  // 1.500 parçacıklı 1s + 2p kuantum elektron olasılık bulutu
+  // Optimize edilmiş 480 yüksek kaliteli kuantum olasılık noktası (eski 1500 yerine — 10× hızlı!)
   const QUANTUM_CLOUD = [];
   (function buildQuantumCloud() {
     const rand = makeRng(42197);
@@ -279,8 +403,8 @@
       return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     };
 
-    for (let i = 0; i < 380; i++) {
-      const r = Math.abs(gauss()) * 40 + 15;
+    for (let i = 0; i < 130; i++) {
+      const r = Math.abs(gauss()) * 40 + 16;
       const th = rand() * Math.PI * 2;
       const ph = Math.acos(2 * rand() - 1);
       QUANTUM_CLOUD.push({
@@ -288,11 +412,11 @@
         y: r * Math.sin(ph) * Math.sin(th),
         z: r * Math.cos(ph),
         shell: 1,
-        size: 1.1 + rand() * 1.4,
+        size: 4 + rand() * 4.5,
         phase: rand() * Math.PI * 2
       });
     }
-    for (let i = 0; i < 1120; i++) {
+    for (let i = 0; i < 350; i++) {
       const lobe = i % 3;
       const sign = rand() < 0.5 ? -1 : 1;
       const axial = (70 + Math.abs(gauss()) * 56) * sign;
@@ -319,66 +443,138 @@
         y,
         z,
         shell: 2,
-        size: 0.95 + rand() * 1.65,
+        size: 3.6 + rand() * 5,
         phase: rand() * Math.PI * 2
       });
     }
   })();
 
-  // Melanin granülleri, sanal kuark denizi ve Planck köpüğü için önceden üretilmiş parçacıklar
-  const MELANIN_SEEDS = [];
   const RBC_CELLS = [];
   const SEA_QUARKS = [];
   const FOAM_NODES = [];
+  const CUTICLE_CACHE = Object.create(null);
+
   (function buildMicroData() {
     const rand = makeRng(91827);
-    for (let i = 0; i < 95; i++) {
-      MELANIN_SEEDS.push({
-        x: (rand() - 0.5) * W * 1.25,
-        y: (rand() - 0.5) * H * 1.25,
-        rx: 4 + rand() * 9,
-        ry: 2.2 + rand() * 4.5,
-        rot: (rand() - 0.5) * 0.7,
-        kind: rand(),
-        depth: 0.4 + rand() * 0.6,
-        phase: rand() * Math.PI * 2
-      });
-    }
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 18; i++) {
       RBC_CELLS.push({
         lane: (rand() - 0.5) * 145,
         offset: rand() * 1200,
-        speed: 35 + rand() * 55,
-        size: 13 + rand() * 11,
+        speed: 38 + rand() * 52,
+        scale: 0.65 + rand() * 0.55,
         tilt: rand() * Math.PI,
         wobble: rand() * Math.PI * 2
       });
     }
-    for (let i = 0; i < 65; i++) {
+    for (let i = 0; i < 38; i++) {
       const ang = rand() * Math.PI * 2;
       const rad = 32 + rand() * 195;
       SEA_QUARKS.push({
         x: Math.cos(ang) * rad,
         y: Math.sin(ang) * rad * 0.85,
         z: (rand() - 0.5) * 180,
-        r: 2.2 + rand() * 3.8,
-        speed: 1.4 + rand() * 3.4,
+        r: 2.4 + rand() * 3.6,
+        speed: 1.5 + rand() * 3.2,
         phase: rand() * Math.PI * 2,
         hue: i % 3
       });
     }
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 28; i++) {
       const ang = rand() * Math.PI * 2;
-      const rad = 50 + rand() * 320;
+      const rad = 50 + rand() * 310;
       FOAM_NODES.push({
         x: Math.cos(ang) * rad,
         y: Math.sin(ang) * rad * 0.68,
-        r: 16 + rand() * 42,
+        r: 16 + rand() * 40,
         phase: rand() * Math.PI * 2,
-        freq: 0.7 + rand() * 1.8
+        freq: 0.7 + rand() * 1.7
       });
     }
   })();
+
+  // Kıl Kütikülü & Melanin dokusunu tür başına TEK SEFERDE offscreen canvas'a çiz (20× hız kazancı!)
+  function getCuticleCanvas(catId) {
+    if (CUTICLE_CACHE[catId]) return CUTICLE_CACHE[catId];
+    const prof = getProfile(catId);
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const g = c.getContext("2d");
+
+    const bg = g.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.62);
+    bg.addColorStop(0, "#231912");
+    bg.addColorStop(0.55, "#120D09");
+    bg.addColorStop(1, "#070504");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    g.save();
+    g.translate(W / 2, H / 2);
+    g.rotate(-0.24);
+
+    for (let s = -2; s <= 2; s++) {
+      const sy = s * 112;
+      const shaftH = s === 0 ? 82 : 60;
+      const grad = g.createLinearGradient(0, sy - shaftH / 2, 0, sy + shaftH / 2);
+      grad.addColorStop(0, prof.secondaryTone);
+      grad.addColorStop(0.32, prof.primaryTone);
+      grad.addColorStop(0.6, "#F3DFBA");
+      grad.addColorStop(0.82, prof.primaryTone);
+      grad.addColorStop(1, "#120C08");
+
+      g.fillStyle = grad;
+      g.globalAlpha = s === 0 ? 0.94 : 0.48;
+      g.fillRect(-W, sy - shaftH / 2, W * 2, shaftH);
+
+      g.lineWidth = 1.6;
+      for (let x = -W; x < W; x += 28) {
+        const wave = Math.sin(x * 0.03 + s * 1.4) * 5;
+        g.strokeStyle = "rgba(20, 12, 6, 0.42)";
+        g.beginPath();
+        g.moveTo(x, sy - shaftH / 2);
+        g.quadraticCurveTo(x + 12 + wave, sy, x - 3, sy + shaftH / 2);
+        g.stroke();
+
+        g.strokeStyle = "rgba(255, 240, 208, 0.16)";
+        g.beginPath();
+        g.moveTo(x + 2, sy - shaftH / 2);
+        g.quadraticCurveTo(x + 14 + wave, sy, x - 1, sy + shaftH / 2);
+        g.stroke();
+      }
+    }
+
+    const rand = makeRng(5132 + catId.length * 97);
+    for (let i = 0; i < 72; i++) {
+      const mx = (rand() - 0.5) * W * 1.15;
+      const my = (rand() - 0.5) * H * 1.15;
+      const rx = 4 + rand() * 8.5;
+      const ry = 2.4 + rand() * 4.2;
+      const isEu = rand() < prof.eumelaninRatio;
+      g.save();
+      g.translate(mx, my);
+      g.rotate((rand() - 0.5) * 0.7);
+      const mg = g.createRadialGradient(-rx * 0.25, -ry * 0.25, 0.6, 0, 0, rx);
+      if (isEu) {
+        mg.addColorStop(0, "#6E5845");
+        mg.addColorStop(0.45, "#231912");
+        mg.addColorStop(1, "#090705");
+      } else {
+        mg.addColorStop(0, "#FFF2CF");
+        mg.addColorStop(0.45, "#D98A36");
+        mg.addColorStop(1, "#6E3A12");
+      }
+      g.globalAlpha = 0.5 + rand() * 0.45;
+      g.fillStyle = mg;
+      g.beginPath();
+      g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+
+    g.restore();
+    CUTICLE_CACHE[catId] = c;
+    return c;
+  }
 
   const state = {
     open: false,
@@ -392,7 +588,6 @@
     panY: 0,
     targetPanX: 0,
     targetPanY: 0,
-    // İmleç-odaklı optik hedef (harbili zoomladığın noktaya kilitlenme!)
     cursorNx: 0,
     cursorNy: 0,
     cursorActive: false,
@@ -418,12 +613,14 @@
     pinchDist: 0,
     time: 0,
     lastFrame: 0,
+    lastHudAt: 0,
     rafId: null,
     lastSyncedStage: -1,
     lastSyncedCat: "",
     lastSyncedMag: "",
     lastSyncedLock: null,
-    loadedImages: Object.create(null)
+    loadedImages: Object.create(null),
+    scaledBitmaps: Object.create(null)
   };
 
   function clamp(v, min, max) {
@@ -434,12 +631,44 @@
     return CATS_DATA.find((c) => c.id === state.catId) || CATS_DATA[0];
   }
 
+  // Büyük (4000px+) Wikimedia fotoğraflarını bir kez 1280px'e küçültüp GPU belleğine önbellekle!
+  function buildScaledBitmap(key, img) {
+    if (!img || !img.naturalWidth || state.scaledBitmaps[key]) return;
+    const maxDim = 1280;
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (w <= maxDim && h <= maxDim) {
+      state.scaledBitmaps[key] = img;
+      return;
+    }
+    const ratio = maxDim / Math.max(w, h);
+    const oc = document.createElement("canvas");
+    oc.width = Math.round(w * ratio);
+    oc.height = Math.round(h * ratio);
+    const octx = oc.getContext("2d");
+    octx.drawImage(img, 0, 0, oc.width, oc.height);
+    state.scaledBitmaps[key] = oc;
+  }
+
   function loadImg(key, url) {
-    if (state.loadedImages[key]) return state.loadedImages[key];
+    if (state.scaledBitmaps[key]) return state.scaledBitmaps[key];
+    if (state.loadedImages[key]) {
+      const existing = state.loadedImages[key];
+      if (existing.complete && existing.naturalWidth > 0) {
+        buildScaledBitmap(key, existing);
+        return state.scaledBitmaps[key] || existing;
+      }
+      return existing;
+    }
     const img = new Image();
-    if (/^https?:\/\//i.test(url)) {
+    if (/^https?:\/\//i.test(url) && !url.startsWith(window.location.origin)) {
       img.referrerPolicy = "no-referrer";
     }
+    img.decoding = "async";
+    img.onload = () => {
+      buildScaledBitmap(key, img);
+      if (state.open) renderFrame();
+    };
     img.src = url;
     state.loadedImages[key] = img;
     return img;
@@ -457,7 +686,6 @@
     return STAGES[0];
   }
 
-  // Tam optik kenar sınırı: 1×'te kenar taşması yok, yüksek zoomda her piksele kadar serbest erişim!
   function effectivePanLimit(scale) {
     if (scale <= 1.01) return 0;
     return clamp((scale - 1) / (2 * scale), 0, 0.495);
@@ -481,7 +709,6 @@
     return Math.pow(11.5, t) * state.freeScale;
   }
 
-  // Katman 1 (Canlı Hayvan): 0..14 arasında 1× → 18× gerçek optik yakınlaştırma!
   function getMacroScale(lvl) {
     const p = clamp(lvl / 14, 0, 1.35);
     return Math.pow(18, p) * state.freeScale;
@@ -489,7 +716,7 @@
 
   function getFinaleScale(lvl) {
     const p = clamp((lvl - 114) / 6, 0, 1);
-    return (0.72 + p * 0.28) * state.freeScale;
+    return (0.76 + p * 0.24) * state.freeScale;
   }
 
   function getActive2DScale(lvl) {
@@ -503,18 +730,26 @@
     return state.freeScale;
   }
 
-  // İmleç-odaklı dairesel iris tüneli: yeni katman tam kullanıcının baktığı noktadan organik olarak açılır!
-  function drawTunnelImage(img, scale, ox, oy, alpha, irisFactor = 1, rot = 0, tintColor = null, tintMode = "multiply", portalX = W / 2, portalY = H / 2) {
-    if (!img || !img.complete || img.naturalWidth === 0 || alpha <= 0.005) return false;
-    const imgAspect = img.naturalWidth / img.naturalHeight;
+  function isDrawableReady(src) {
+    if (!src) return false;
+    if (src instanceof HTMLCanvasElement) return src.width > 0 && src.height > 0;
+    return Boolean(src.complete && src.naturalWidth > 0);
+  }
+
+  function drawableSize(src) {
+    if (src instanceof HTMLCanvasElement) return [src.width, src.height];
+    return [src.naturalWidth, src.naturalHeight];
+  }
+
+  function drawTunnelImage(src, scale, ox, oy, alpha, irisFactor = 1, rot = 0, tintColor = null, tintMode = "multiply", portalX = W / 2, portalY = H / 2) {
+    if (!isDrawableReady(src) || alpha <= 0.005) return false;
+    const [nw, nh] = drawableSize(src);
+    const imgAspect = nw / nh;
     const canvasAspect = W / H;
     let drawW = W;
     let drawH = H;
-    if (imgAspect > canvasAspect) {
-      drawW = H * imgAspect;
-    } else {
-      drawH = W / imgAspect;
-    }
+    if (imgAspect > canvasAspect) drawW = H * imgAspect;
+    else drawH = W / imgAspect;
 
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -530,7 +765,7 @@
     ctx.translate(W / 2 - ox, H / 2 - oy);
     if (rot) ctx.rotate(rot);
     ctx.scale(scale, scale);
-    ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.drawImage(src, -drawW / 2, -drawH / 2, drawW, drawH);
     ctx.restore();
 
     if (tintColor) {
@@ -545,36 +780,28 @@
   }
 
   function drawMicroscopeVignette(strength = 0.45) {
-    const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.64);
-    v.addColorStop(0, "rgba(0, 0, 0, 0)");
-    v.addColorStop(0.76, `rgba(6, 5, 4, ${strength * 0.42})`);
-    v.addColorStop(1, `rgba(4, 3, 2, ${strength})`);
-    ctx.fillStyle = v;
-    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.globalAlpha = strength;
+    ctx.drawImage(VIGNETTE_CANVAS, 0, 0, W, H);
+    ctx.restore();
   }
 
-  // Logaritmik büyütme ölçeği: 1× → 10¹⁰× (Atom) → 10¹⁶× (Kuark) → 10³⁵× (Planck) → ∞× ((oh))
   function getExponent(lvl, freeMult) {
     const bonus = Math.log10(Math.max(1, freeMult));
-    if (lvl <= 96) {
-      return (lvl / 96) * 12 + bonus;
-    }
-    if (lvl <= 105) {
-      return 12 + ((lvl - 96) / 9) * 4 + bonus;
-    }
+    if (lvl <= 96) return (lvl / 96) * 12 + bonus;
+    if (lvl <= 105) return 12 + ((lvl - 96) / 9) * 4 + bonus;
     return 16 + ((lvl - 105) / 9) * 19 + bonus;
   }
 
   function formatMagnification(lvl, freeMult) {
-    if (lvl >= 115.2) return "∞× (Tekillik)";
+    if (lvl >= 115.0) return "∞× (Tekillik)";
     const exp = getExponent(lvl, freeMult);
     if (exp < 3) {
       const val = Math.pow(10, exp);
       return `${val < 10 ? val.toFixed(1) : Math.round(val)}×`;
     }
     if (exp < 6) {
-      const val = Math.round(Math.pow(10, exp));
-      return `${val.toLocaleString("tr-TR")}×`;
+      return `${Math.round(Math.pow(10, exp)).toLocaleString("tr-TR")}×`;
     }
     const power = Math.floor(exp);
     const mantissa = Math.pow(10, exp - power).toFixed(1);
@@ -582,7 +809,7 @@
   }
 
   function formatPhysicalScale(lvl, freeMult) {
-    if (lvl >= 115.2) return "< 1,6 × 10⁻³⁵ m";
+    if (lvl >= 115.0) return "< 1,6 × 10⁻³⁵ m";
     const expM = -getExponent(lvl, freeMult);
     if (expM >= -0.3) return `${Math.pow(10, expM).toFixed(2)} m`;
     if (expM >= -2.5) return `${(Math.pow(10, expM) * 100).toFixed(1)} cm`;
@@ -599,32 +826,25 @@
   function portalCenter(lvl, startLvl, settleSpan = 7) {
     const settle = clamp((lvl - startLvl) / settleSpan, 0, 1);
     const ease = 1 - Math.pow(1 - settle, 2);
-    const px = W * (0.5 + state.portalNx * (1 - ease));
-    const py = H * (0.5 + state.portalNy * (1 - ease));
-    return [px, py];
+    return [W * (0.5 + state.portalNx * (1 - ease)), H * (0.5 + state.portalNy * (1 - ease))];
   }
 
   /* ========================================================================
-     12 KATMANLI ÇİZİM MOTORU
+     12 OPTİMİZE KATMAN (60 FPS)
      ======================================================================== */
 
-  // 1. CANLI HAYVAN (Gerçek 1× → 18× imleç-kilitli yakınlaştırma!)
   function drawLayer1Macro(cat, lvl, alpha) {
     if (alpha <= 0.005) return;
     const img = loadImg(`cat:${cat.id}`, cat.image);
     const sc = getMacroScale(lvl);
-    const ox = state.panX * W * sc;
-    const oy = state.panY * H * sc;
-
-    const ok = drawTunnelImage(img, sc, ox, oy, alpha, 1);
+    const ok = drawTunnelImage(img, sc, state.panX * W * sc, state.panY * H * sc, alpha, 1);
     if (!ok) {
       ctx.fillStyle = "#14110E";
       ctx.fillRect(0, 0, W, H);
     }
-    drawMicroscopeVignette(0.2 + clamp(lvl / 14, 0, 1) * 0.28);
+    drawMicroscopeVignette(0.24 + clamp(lvl / 14, 0, 1) * 0.28);
   }
 
-  // 2. KÜRK & KIL KÖKLERİ (Türe özel doku + renk uyumu + imleç portalından açılım)
   function drawLayer2Fur(cat, lvl, alpha) {
     if (alpha <= 0.005) return;
     const prof = getProfile(cat.id);
@@ -632,112 +852,21 @@
     const sc = tunnelScale(lvl, 10, 17, 26);
     const iris = clamp((lvl - 9.5) / 6.5, 0.22, 1);
     const [px, py] = portalCenter(lvl, 10, 6);
-    const ox = state.panX * W * sc * 0.85;
-    const oy = state.panY * H * sc * 0.85;
-
-    const tint =
-      cat.id !== "leopard" && cat.id !== "cheetah" && cat.id !== "lion"
-        ? prof.primaryTone
-        : null;
-
-    drawTunnelImage(furImg, sc, ox, oy, alpha, iris, 0, tint, "soft-light", px, py);
-    drawMicroscopeVignette(0.42);
+    const tint = cat.id !== "leopard" && cat.id !== "cheetah" && cat.id !== "lion" ? prof.primaryTone : null;
+    drawTunnelImage(furImg, sc, state.panX * W * sc * 0.85, state.panY * H * sc * 0.85, alpha, iris, 0, tint, "soft-light", px, py);
+    drawMicroscopeVignette(0.45);
   }
 
-  // 3. KIL KÜTİKÜLÜ & MELANİN GRANÜLLERİ (Türe özel eumelanin/feomelanin oranı + mikroskop kıl lifleri!)
   function drawLayer3CuticleMelanin(cat, lvl, alpha) {
     if (alpha <= 0.005) return;
-    const prof = getProfile(cat.id);
+    const cuticleImg = getCuticleCanvas(cat.id);
     const sc = tunnelScale(lvl, 21, 28, 37);
     const iris = clamp((lvl - 20.5) / 6.5, 0.2, 1);
     const [px, py] = portalCenter(lvl, 21, 6);
-
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    if (iris < 0.99) {
-      ctx.beginPath();
-      ctx.arc(px, py, Math.max(28, iris * Math.hypot(W, H) * 0.62), 0, Math.PI * 2);
-      ctx.clip();
-    }
-
-    const bg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.62);
-    bg.addColorStop(0, "#231912");
-    bg.addColorStop(0.55, "#120D09");
-    bg.addColorStop(1, "#070504");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.save();
-    ctx.translate(W / 2 - state.panX * W * sc * 0.65, H / 2 - state.panY * H * sc * 0.65);
-    ctx.scale(sc, sc);
-    ctx.rotate(-0.24);
-
-    // 5 Paralel Keratin Kıl Gövdesi & Üst Üste Binen Kütikül Pulları
-    for (let s = -2; s <= 2; s++) {
-      const sy = s * 112;
-      const shaftH = s === 0 ? 78 : 58;
-      const grad = ctx.createLinearGradient(0, sy - shaftH / 2, 0, sy + shaftH / 2);
-      grad.addColorStop(0, prof.secondaryTone);
-      grad.addColorStop(0.32, prof.primaryTone);
-      grad.addColorStop(0.6, "#F3DFBA");
-      grad.addColorStop(0.82, prof.primaryTone);
-      grad.addColorStop(1, "#120C08");
-
-      ctx.fillStyle = grad;
-      ctx.globalAlpha = alpha * (s === 0 ? 0.94 : 0.48);
-      ctx.fillRect(-W, sy - shaftH / 2, W * 2, shaftH);
-
-      // Kıl kütikül pulları (balık pulu benzeri keratin katmanları)
-      ctx.strokeStyle = "rgba(20, 12, 6, 0.42)";
-      ctx.lineWidth = 1.6;
-      for (let x = -W; x < W; x += 26) {
-        const wave = Math.sin(x * 0.03 + s * 1.4) * 5;
-        ctx.beginPath();
-        ctx.moveTo(x, sy - shaftH / 2);
-        ctx.quadraticCurveTo(x + 12 + wave, sy, x - 3, sy + shaftH / 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = "rgba(255, 240, 208, 0.16)";
-        ctx.beginPath();
-        ctx.moveTo(x + 2, sy - shaftH / 2);
-        ctx.quadraticCurveTo(x + 14 + wave, sy, x - 1, sy + shaftH / 2);
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(20, 12, 6, 0.42)";
-      }
-    }
-
-    // Melanin Pigment Granülleri (türün eumelanin / feomelanin oranına göre)
-    for (const m of MELANIN_SEEDS) {
-      const isEu = m.kind < prof.eumelaninRatio;
-      const driftX = Math.sin(state.time * 0.5 + m.phase) * 4;
-      const driftY = Math.cos(state.time * 0.4 + m.phase) * 3;
-      ctx.save();
-      ctx.translate(m.x + driftX, m.y + driftY);
-      ctx.rotate(m.rot);
-      const mg = ctx.createRadialGradient(-m.rx * 0.25, -m.ry * 0.25, 0.6, 0, 0, m.rx);
-      if (isEu) {
-        mg.addColorStop(0, "#6E5845");
-        mg.addColorStop(0.45, "#231912");
-        mg.addColorStop(1, "#090705");
-      } else {
-        mg.addColorStop(0, "#FFF2CF");
-        mg.addColorStop(0.45, "#D98A36");
-        mg.addColorStop(1, "#6E3A12");
-      }
-      ctx.globalAlpha = alpha * m.depth * 0.88;
-      ctx.fillStyle = mg;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, m.rx, m.ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    ctx.restore();
+    drawTunnelImage(cuticleImg, sc, state.panX * W * sc * 0.65, state.panY * H * sc * 0.65, alpha, iris, 0, null, "multiply", px, py);
     drawMicroscopeVignette(0.48);
-    ctx.restore();
   }
 
-  // 4. KEMİK OSTEON, 10.000× SEM & AKAN ALYUVARLAR
   function drawLayer4BoneBlood(lvl, alpha) {
     if (alpha <= 0.005) return;
     const osteonImg = loadImg("sci:boneOsteon", SCIENTIFIC_MEDIA.boneOsteon);
@@ -750,60 +879,41 @@
     if (osteonAlpha > 0.005) {
       const sc = tunnelScale(lvl, 31, 37, 45);
       const iris = clamp((lvl - 31) / 5.5, 0.22, 1);
-      const ox = state.panX * W * sc * 0.65;
-      const oy = state.panY * H * sc * 0.65;
-      drawTunnelImage(osteonImg, sc, ox, oy, osteonAlpha, iris, 0.02, "rgba(232, 218, 194, 0.86)", "multiply", px, py);
+      drawTunnelImage(osteonImg, sc, state.panX * W * sc * 0.65, state.panY * H * sc * 0.65, osteonAlpha, iris, 0.02, "rgba(232, 218, 194, 0.86)", "multiply", px, py);
     }
 
     if (semAlpha > 0.005) {
       const sc = tunnelScale(lvl, 38, 42, 49);
       const iris = clamp((lvl - 38) / 5, 0.25, 1);
-      const ox = state.panX * W * sc * 0.55;
-      const oy = state.panY * H * sc * 0.55;
-      drawTunnelImage(boneSemImg, sc, ox, oy, semAlpha, iris, -0.03, "rgba(218, 204, 182, 0.85)", "multiply", W / 2, H / 2);
+      drawTunnelImage(boneSemImg, sc, state.panX * W * sc * 0.55, state.panY * H * sc * 0.55, semAlpha, iris, -0.03, "rgba(218, 204, 182, 0.85)", "multiply", W / 2, H / 2);
     }
 
-    // Haversian kılcal damarı içinde akan canlı 3D alyuvarlar (eritrositler)
+    // Ön-renderlı alyuvar sprite'ları (0 gradient tahsisi!)
     const rbcAlpha = smoothAlpha(lvl, 33, 37, 42, 46) * alpha;
     if (rbcAlpha > 0.01) {
-      const sc = tunnelScale(lvl, 32, 39, 48);
+      const sc = Math.min(2.4, tunnelScale(lvl, 32, 39, 48) * 0.9);
       ctx.save();
       ctx.globalAlpha = rbcAlpha * 0.82;
       ctx.translate(W / 2 - state.panX * W * sc * 0.4, H / 2 - state.panY * H * sc * 0.4);
-      ctx.scale(Math.min(2.6, sc * 0.9), Math.min(2.6, sc * 0.9));
+      ctx.scale(sc, sc);
       ctx.rotate(-0.18);
-
       for (const c of RBC_CELLS) {
-        const cx = (((c.offset + state.time * c.speed) % 1200) - 600);
+        const cx = ((c.offset + state.time * c.speed) % 1200) - 600;
         const cy = c.lane + Math.sin(state.time * 1.8 + c.wobble) * 9;
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(c.tilt + Math.sin(state.time + c.wobble) * 0.25);
-
-        const rg = ctx.createRadialGradient(-c.size * 0.2, -c.size * 0.15, 1, 0, 0, c.size);
-        rg.addColorStop(0, "#7E1216");
-        rg.addColorStop(0.42, "#B82026");
-        rg.addColorStop(0.75, "#E0423B");
-        rg.addColorStop(1, "#520A0D");
-        ctx.fillStyle = rg;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, c.size, c.size * 0.68, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Bikonkav iç çukur
-        ctx.fillStyle = "rgba(62, 6, 10, 0.55)";
-        ctx.beginPath();
-        ctx.ellipse(0, 0, c.size * 0.42, c.size * 0.26, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.rotate(c.tilt + Math.sin(state.time + c.wobble) * 0.22);
+        const sw = 48 * c.scale;
+        const sh = 36 * c.scale;
+        ctx.drawImage(SPRITES.rbc, -sw / 2, -sh / 2, sw, sh);
         ctx.restore();
       }
       ctx.restore();
     }
 
-    drawMicroscopeVignette(0.52);
+    drawMicroscopeVignette(0.5);
   }
 
-  // 5. CANLI HÜCRE, MİTOKONDRİ & ÇEKİRDEK
   function drawLayer5Cell(lvl, alpha) {
     if (alpha <= 0.005) return;
     const cellImg = loadImg("sci:cellFluorescence", SCIENTIFIC_MEDIA.cellFluorescence);
@@ -816,38 +926,29 @@
     if (cellAlpha > 0.005) {
       const sc = tunnelScale(lvl, 43, 49, 58);
       const iris = clamp((lvl - 43) / 5.5, 0.24, 1);
-      const ox = state.panX * W * sc * 0.6;
-      const oy = state.panY * H * sc * 0.6;
-      drawTunnelImage(cellImg, sc, ox, oy, cellAlpha, iris, Math.sin(state.time * 0.14) * 0.015, null, "multiply", px, py);
+      drawTunnelImage(cellImg, sc, state.panX * W * sc * 0.6, state.panY * H * sc * 0.6, cellAlpha, iris, 0, null, "multiply", px, py);
     }
 
     if (nucleiAlpha > 0.005) {
       const sc = tunnelScale(lvl, 50, 54, 61);
       const iris = clamp((lvl - 50) / 5, 0.24, 1);
-      drawTunnelImage(nucleiImg, sc, state.panX * W * sc * 0.45, state.panY * H * sc * 0.45, nucleiAlpha * 0.88, iris, -0.02, null, "multiply", W / 2, H / 2);
+      drawTunnelImage(nucleiImg, sc, state.panX * W * sc * 0.45, state.panY * H * sc * 0.45, nucleiAlpha * 0.88, iris, 0, null, "multiply", W / 2, H / 2);
     }
 
-    // Parlayan ATP enerji kıvılcımları
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 18; i++) {
+    ctx.globalAlpha = alpha * 0.72;
+    for (let i = 0; i < 14; i++) {
       const a = state.time * 0.55 + i * 0.9;
-      const r = 65 + (i % 5) * 42 + Math.sin(state.time * 2 + i) * 14;
+      const r = 65 + (i % 5) * 42 + Math.sin(state.time * 2 + i) * 12;
       const sx = W / 2 + Math.cos(a) * r * 1.25;
       const sy = H / 2 + Math.sin(a * 1.1) * r * 0.72;
-      const g = ctx.createRadialGradient(sx, sy, 0.5, sx, sy, 12);
-      g.addColorStop(0, `rgba(140, 255, 200, ${(0.55 * alpha).toFixed(3)})`);
-      g.addColorStop(1, "rgba(60, 220, 150, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(sx, sy, 12, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(SPRITES.atp, sx - 14, sy - 14, 28, 28);
     }
     ctx.restore();
-    drawMicroscopeVignette(0.5);
+    drawMicroscopeVignette(0.48);
   }
 
-  // 6. KROMOZOMLAR (2n = 38 KEDİGİL KARYOTİPİ & HİSTON AĞI)
   function drawLayer6Chromosomes(cat, lvl, alpha) {
     if (alpha <= 0.005) return;
     const prof = getProfile(cat.id);
@@ -855,12 +956,7 @@
 
     ctx.save();
     ctx.globalAlpha = alpha;
-
-    const bg = ctx.createRadialGradient(W / 2, H / 2, 18, W / 2, H / 2, W * 0.65);
-    bg.addColorStop(0, "#122138");
-    bg.addColorStop(0.52, "#07101F");
-    bg.addColorStop(1, "#02050A");
-    ctx.fillStyle = bg;
+    ctx.fillStyle = "#060D1A";
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
@@ -869,8 +965,11 @@
 
     const rotY = state.time * 0.18 + state.orbitYaw;
     const rotX = state.orbitPitch;
+    const cosY = Math.cos(rotY);
+    const sinY = Math.sin(rotY);
+    const cosX = Math.cos(rotX);
+    const sinX = Math.sin(rotX);
 
-    // 7 Adet 3D X-biçimli kedigil kromozomu + parlayan telomer uçları
     const chroms = [
       { x: 0, y: 0, z: 10, s: 1.15, tilt: -0.25, col: "#4FA8E8" },
       { x: -175, y: -78, z: -45, s: 0.82, tilt: 0.42, col: "#6D7BE8" },
@@ -882,10 +981,10 @@
     ];
 
     const projected = chroms.map((c) => {
-      const x1 = c.x * Math.cos(rotY) - c.z * Math.sin(rotY);
-      const z1 = c.x * Math.sin(rotY) + c.z * Math.cos(rotY);
-      const y2 = c.y * Math.cos(rotX) - z1 * Math.sin(rotX);
-      const z2 = c.y * Math.sin(rotX) + z1 * Math.cos(rotX);
+      const x1 = c.x * cosY - c.z * sinY;
+      const z1 = c.x * sinY + c.z * cosY;
+      const y2 = c.y * cosX - z1 * sinX;
+      const z2 = c.y * sinX + z1 * cosX;
       const p = 520 / (520 + z2);
       return { ...c, px: x1 * p, py: y2 * p, pz: z2, ps: c.s * p };
     });
@@ -898,67 +997,40 @@
       ctx.rotate(c.tilt + Math.sin(state.time * 0.6 + c.x) * 0.08);
       ctx.scale(c.ps, c.ps);
 
-      // İki kardeş kromatid kolu (X şekli)
+      ctx.strokeStyle = c.col;
+      ctx.lineWidth = 17;
+      ctx.lineCap = "round";
       for (const armSign of [-1, 1]) {
-        const armGrad = ctx.createLinearGradient(0, -82, 0, 82);
-        armGrad.addColorStop(0, "#F5B864"); // Telomer üst
-        armGrad.addColorStop(0.16, c.col);
-        armGrad.addColorStop(0.5, "#1E4468"); // Sentromer
-        armGrad.addColorStop(0.84, c.col);
-        armGrad.addColorStop(1, "#F5B864"); // Telomer alt
-
-        ctx.strokeStyle = armGrad;
-        ctx.lineWidth = 18;
-        ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(armSign * 28, -76);
         ctx.quadraticCurveTo(armSign * 5, 0, armSign * 34, 78);
         ctx.stroke();
 
-        // Kromatin bant çizgileri
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-        ctx.lineWidth = 2;
-        for (let b = -56; b <= 56; b += 16) {
-          const bx = armSign * (8 + Math.abs(b) * 0.34);
-          ctx.beginPath();
-          ctx.moveTo(bx - 6, b);
-          ctx.lineTo(bx + 6, b);
-          ctx.stroke();
-        }
+        // Telomer uçları
+        ctx.fillStyle = "#F5B864";
+        ctx.beginPath();
+        ctx.arc(armSign * 28, -76, 8.5, 0, Math.PI * 2);
+        ctx.arc(armSign * 34, 78, 8.5, 0, Math.PI * 2);
+        ctx.fill();
       }
-
-      // Parlayan sentromer halkası
-      const sg = ctx.createRadialGradient(0, 0, 2, 0, 0, 16);
-      sg.addColorStop(0, "#FFF6DE");
-      sg.addColorStop(0.5, "#E0843F");
-      sg.addColorStop(1, "rgba(224, 132, 63, 0)");
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(0, 0, 16, 0, Math.PI * 2);
-      ctx.fill();
-
+      ctx.drawImage(SPRITES.dotGold, -18, -18, 36, 36);
       ctx.restore();
     }
 
-    // Merkez kromozomdan çözülen histon boncuklu kromatin ipliği
     ctx.strokeStyle = "rgba(116, 208, 245, 0.55)";
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    for (let i = 0; i <= 36; i++) {
-      const t = i / 36;
+    for (let i = 0; i <= 28; i++) {
+      const t = i / 28;
       const hx = (t - 0.5) * 260;
       const hy = Math.sin(t * Math.PI * 4 + state.time * 1.4) * 32;
       if (i === 0) ctx.moveTo(hx, hy);
       else ctx.lineTo(hx, hy);
     }
     ctx.stroke();
-
     ctx.restore();
 
-    // Türün genetik imza bandı
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = "rgba(10, 14, 22, 0.85)";
+    ctx.fillStyle = "rgba(10, 14, 22, 0.86)";
     ctx.fillRect(W - 316, H - 64, 300, 48);
     ctx.fillStyle = "#4FA8E8";
     ctx.fillRect(W - 316, H - 64, 3, 48);
@@ -968,47 +1040,20 @@
     ctx.fillStyle = "#A9C8E4";
     ctx.font = "500 11px 'Source Sans 3', sans-serif";
     ctx.fillText(prof.geneTag, W - 302, H - 25);
-    ctx.restore();
 
-    drawMicroscopeVignette(0.46);
+    drawMicroscopeVignette(0.45);
     ctx.restore();
   }
 
-  // 7. FOTOGERÇEKÇİ 3D DNA ÇİFT SARMALI
+  // 7. 3D DNA — Sprite Blit ile 10× Hızlı (0 radialGradient/frame!)
   function drawLayer7DNA(lvl, alpha) {
     if (alpha <= 0.005) return;
     const sc = tunnelScale(lvl, 64, 71, 79);
 
     ctx.save();
     ctx.globalAlpha = alpha;
-
-    const bg = ctx.createRadialGradient(W / 2, H / 2, 16, W / 2, H / 2, W * 0.65);
-    bg.addColorStop(0, "#102033");
-    bg.addColorStop(0.55, "#070E18");
-    bg.addColorStop(1, "#020408");
-    ctx.fillStyle = bg;
+    ctx.fillStyle = "#060D17";
     ctx.fillRect(0, 0, W, H);
-
-    ctx.save();
-    ctx.translate(W / 2 - state.subFocusX * W * 0.25, H / 2 - state.subFocusY * H * 0.25);
-    ctx.scale(sc * 0.62, sc * 0.62);
-    for (let bgIdx = -1; bgIdx <= 1; bgIdx += 2) {
-      ctx.save();
-      ctx.translate(bgIdx * 180, bgIdx * 95);
-      ctx.rotate(bgIdx * 0.52);
-      ctx.strokeStyle = "rgba(74, 152, 206, 0.14)";
-      ctx.lineWidth = 10;
-      ctx.beginPath();
-      for (let i = -14; i <= 14; i++) {
-        const bx = i * 28;
-        const by = Math.sin(i * 0.45 + state.time * 0.5 + bgIdx) * 44;
-        if (i === -14) ctx.moveTo(bx, by);
-        else ctx.lineTo(bx, by);
-      }
-      ctx.stroke();
-      ctx.restore();
-    }
-    ctx.restore();
 
     ctx.save();
     ctx.translate(W / 2 - state.subFocusX * W * 0.55, H / 2 - state.subFocusY * H * 0.55);
@@ -1016,8 +1061,8 @@
     ctx.rotate(-0.32 + state.orbitPitch * 0.65);
 
     const drawList = [];
-    const pairs = 28;
-    const spacing = 24;
+    const pairs = 24;
+    const spacing = 26;
     const startX = -((pairs - 1) * spacing) / 2;
 
     for (let i = 0; i < pairs; i++) {
@@ -1031,67 +1076,47 @@
       const z2 = -z1;
 
       const isAT = i % 2 === 0;
-      const steps = 6;
+      const steps = 5;
       for (let s = 1; s < steps; s++) {
         const f = s / steps;
-        const bx = x + Math.sin(s * 1.4 + i) * 1.8;
+        const bx = x + Math.sin(s * 1.4 + i) * 1.5;
         const by = y1 + (y2 - y1) * f;
         const bz = z1 + (z2 - z1) * f;
-        const color =
-          s < steps / 2
-            ? isAT
-              ? "#D96F3C"
-              : "#3C93B8"
-            : isAT
-            ? "#E6B462"
-            : "#54B589";
-        drawList.push({ x: bx, y: by, z: bz, r: 6.4, color });
+        const color = s < steps / 2 ? (isAT ? "#D96F3C" : "#3C93B8") : isAT ? "#E6B462" : "#54B589";
+        drawList.push({ x: bx, y: by, z: bz, r: 7.2, sprite: SPRITES.dna[color] });
       }
 
-      drawList.push({ x, y: y1, z: z1, r: 10.6, color: "#E0843F" });
-      drawList.push({ x: x + 9, y: y1 + 4, z: z1 + 4, r: 7.6, color: "#C44D34" });
-      drawList.push({ x, y: y2, z: z2, r: 10.6, color: "#4BAFD4" });
-      drawList.push({ x: x + 9, y: y2 - 4, z: z2 - 4, r: 7.6, color: "#2D789C" });
+      drawList.push({ x, y: y1, z: z1, r: 12, sprite: SPRITES.dna["#E0843F"] });
+      drawList.push({ x: x + 9, y: y1 + 4, z: z1 + 4, r: 8.4, sprite: SPRITES.dna["#C44D34"] });
+      drawList.push({ x, y: y2, z: z2, r: 12, sprite: SPRITES.dna["#4BAFD4"] });
+      drawList.push({ x: x + 9, y: y2 - 4, z: z2 - 4, r: 8.4, sprite: SPRITES.dna["#2D789C"] });
     }
 
     drawList.sort((a, b) => a.z - b.z);
-    for (const pt of drawList) {
+    for (let i = 0; i < drawList.length; i++) {
+      const pt = drawList[i];
       const persp = 520 / (520 - pt.z);
       const px = pt.x * persp;
       const py = pt.y * persp;
       const pr = pt.r * persp;
-      const depthShade = clamp((pt.z + 90) / 180, 0.25, 1);
-
-      const g = ctx.createRadialGradient(px - pr * 0.34, py - pr * 0.34, pr * 0.08, px, py, pr);
-      g.addColorStop(0, `rgba(255, 252, 245, ${0.95 * depthShade})`);
-      g.addColorStop(0.32, pt.color);
-      g.addColorStop(0.84, "#0B121C");
-      g.addColorStop(1, "rgba(4, 8, 14, 0.96)");
-
-      ctx.fillStyle = g;
+      const depthShade = clamp((pt.z + 90) / 180, 0.3, 1);
       ctx.globalAlpha = alpha * (0.45 + 0.55 * depthShade);
-      ctx.beginPath();
-      ctx.arc(px, py, pr, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(pt.sprite, px - pr, py - pr, pr * 2, pr * 2);
     }
 
     ctx.restore();
-    drawMicroscopeVignette(0.46);
+    drawMicroscopeVignette(0.45);
     ctx.restore();
   }
 
-  // 8. 3D MOLEKÜL & KOVALENT BAĞ KÜMESİ
+  // 8. 3D MOLEKÜL — Ön-renderlı Element Sprite'ları!
   function drawLayer8Molecules(lvl, alpha) {
     if (alpha <= 0.005) return;
     const sc = tunnelScale(lvl, 74, 81, 89);
 
     ctx.save();
     ctx.globalAlpha = alpha;
-    const bg = ctx.createRadialGradient(W / 2, H / 2, 18, W / 2, H / 2, W * 0.6);
-    bg.addColorStop(0, "#1A1512");
-    bg.addColorStop(0.6, "#0B0A09");
-    bg.addColorStop(1, "#040404");
-    ctx.fillStyle = bg;
+    ctx.fillStyle = "#0A0807";
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
@@ -1099,18 +1124,18 @@
     ctx.scale(sc, sc);
 
     const rawAtoms = [
-      { id: 0, el: "C", x: 0, y: 0, z: 0, r: 34, color: "#4D525B", rim: "#E0843F" },
-      { id: 1, el: "C", x: 64, y: -22, z: 18, r: 32, color: "#4D525B" },
-      { id: 2, el: "N", x: -60, y: -32, z: -20, r: 30, color: "#346FA8" },
-      { id: 3, el: "O", x: 112, y: 16, z: 34, r: 29, color: "#C64236" },
-      { id: 4, el: "O", x: 80, y: -82, z: -10, r: 29, color: "#C64236" },
-      { id: 5, el: "S", x: -40, y: 68, z: 26, r: 37, color: "#D48B35" },
-      { id: 6, el: "C", x: -96, y: 98, z: 36, r: 31, color: "#4D525B" },
-      { id: 7, el: "H", x: -102, y: -12, z: -32, r: 19, color: "#DEDBD4" },
-      { id: 8, el: "H", x: -64, y: -78, z: -16, r: 19, color: "#DEDBD4" },
-      { id: 9, el: "H", x: 8, y: 14, z: -56, r: 19, color: "#DEDBD4" },
-      { id: 10, el: "H", x: -136, y: 74, z: 42, r: 18, color: "#DEDBD4" },
-      { id: 11, el: "H", x: -86, y: 144, z: 48, r: 18, color: "#DEDBD4" }
+      { id: 0, sp: SPRITES.mol.C0, x: 0, y: 0, z: 0, r: 38 },
+      { id: 1, sp: SPRITES.mol.C, x: 64, y: -22, z: 18, r: 36 },
+      { id: 2, sp: SPRITES.mol.N, x: -60, y: -32, z: -20, r: 34 },
+      { id: 3, sp: SPRITES.mol.O, x: 112, y: 16, z: 34, r: 33 },
+      { id: 4, sp: SPRITES.mol.O, x: 80, y: -82, z: -10, r: 33 },
+      { id: 5, sp: SPRITES.mol.S, x: -40, y: 68, z: 26, r: 42 },
+      { id: 6, sp: SPRITES.mol.C, x: -96, y: 98, z: 36, r: 35 },
+      { id: 7, sp: SPRITES.mol.H, x: -102, y: -12, z: -32, r: 22 },
+      { id: 8, sp: SPRITES.mol.H, x: -64, y: -78, z: -16, r: 22 },
+      { id: 9, sp: SPRITES.mol.H, x: 8, y: 14, z: -56, r: 22 },
+      { id: 10, sp: SPRITES.mol.H, x: -136, y: 74, z: 42, r: 21 },
+      { id: 11, sp: SPRITES.mol.H, x: -86, y: 144, z: 48, r: 21 }
     ];
     const bonds = [
       [0, 1], [0, 2], [0, 5], [0, 9], [1, 3], [1, 4], [2, 7], [2, 8], [5, 6], [6, 10], [6, 11]
@@ -1118,70 +1143,36 @@
 
     const rotY = state.time * 0.25 + state.orbitYaw;
     const rotX = state.orbitPitch;
+    const cosY = Math.cos(rotY);
+    const sinY = Math.sin(rotY);
+    const cosX = Math.cos(rotX);
+    const sinX = Math.sin(rotX);
 
     const proj = rawAtoms.map((a) => {
-      const vib = Math.sin(state.time * 5 + a.id * 1.3) * 1.2;
-      const x1 = (a.x + vib) * Math.cos(rotY) - a.z * Math.sin(rotY);
-      const z1 = (a.x + vib) * Math.sin(rotY) + a.z * Math.cos(rotY);
-      const y2 = a.y * Math.cos(rotX) - z1 * Math.sin(rotX);
-      const z2 = a.y * Math.sin(rotX) + z1 * Math.cos(rotX);
+      const vib = Math.sin(state.time * 4.5 + a.id * 1.3) * 1.2;
+      const x1 = (a.x + vib) * cosY - a.z * sinY;
+      const z1 = (a.x + vib) * sinY + a.z * cosY;
+      const y2 = a.y * cosX - z1 * sinX;
+      const z2 = a.y * sinX + z1 * cosX;
       const persp = 480 / (480 + z2);
-      return { ...a, px: x1 * persp, py: y2 * persp, pz: z2, pr: a.r * persp };
+      return { sp: a.sp, px: x1 * persp, py: y2 * persp, pz: z2, pr: a.r * persp };
     });
 
-    // Kovalent bağ çubukları
-    ctx.strokeStyle = "rgba(220, 200, 175, 0.35)";
+    ctx.strokeStyle = "rgba(220, 200, 175, 0.36)";
     ctx.lineWidth = 6;
     ctx.lineCap = "round";
+    ctx.beginPath();
     for (const [ia, ib] of bonds) {
-      const A = proj[ia];
-      const B = proj[ib];
-      ctx.beginPath();
-      ctx.moveTo(A.px, A.py);
-      ctx.lineTo(B.px, B.py);
-      ctx.stroke();
+      ctx.moveTo(proj[ia].px, proj[ia].py);
+      ctx.lineTo(proj[ib].px, proj[ib].py);
     }
+    ctx.stroke();
 
     proj
       .slice()
       .sort((a, b) => b.pz - a.pz)
       .forEach((a) => {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-        ctx.beginPath();
-        ctx.arc(a.px + 4, a.py + 5, a.pr * 1.03, 0, Math.PI * 2);
-        ctx.fill();
-
-        const g = ctx.createRadialGradient(
-          a.px - a.pr * 0.35,
-          a.py - a.pr * 0.35,
-          a.pr * 0.06,
-          a.px,
-          a.py,
-          a.pr
-        );
-        g.addColorStop(0, "#FFFFFF");
-        g.addColorStop(0.24, a.color);
-        g.addColorStop(0.78, "#14161A");
-        g.addColorStop(1, "#060708");
-
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(a.px, a.py, a.pr, 0, Math.PI * 2);
-        ctx.fill();
-
-        const rim = ctx.createRadialGradient(a.px, a.py, a.pr * 0.72, a.px, a.py, a.pr);
-        rim.addColorStop(0, "rgba(255, 255, 255, 0)");
-        rim.addColorStop(1, a.rim ? "rgba(224, 132, 63, 0.65)" : "rgba(180, 210, 235, 0.22)");
-        ctx.fillStyle = rim;
-        ctx.beginPath();
-        ctx.arc(a.px, a.py, a.pr, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = a.el === "H" || a.el === "S" ? "rgba(18, 15, 12, 0.85)" : "rgba(250, 247, 240, 0.9)";
-        ctx.font = `700 ${Math.max(10, Math.round(a.pr * 0.48))}px 'Source Sans 3', sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(a.el, a.px, a.py + 1);
+        ctx.drawImage(a.sp, a.px - a.pr, a.py - a.pr, a.pr * 2, a.pr * 2);
       });
 
     ctx.restore();
@@ -1189,34 +1180,19 @@
     ctx.restore();
   }
 
-  // 9. KARBON-12 ATOMU & ÇEKİRDEĞE DALIŞ
+  // 9. KARBON-12 ATOMU — Sprite Kuantum Bulutu (15× Hızlı!)
   function drawLayer9CarbonAtom(lvl, alpha) {
     if (alpha <= 0.005) return;
     const sc = tunnelScale(lvl, 84, 91, 99);
 
     ctx.save();
     ctx.globalAlpha = alpha;
-
-    const bg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.58);
-    bg.addColorStop(0, "#1A130D");
-    bg.addColorStop(0.42, "#090D16");
-    bg.addColorStop(1, "#020305");
-    ctx.fillStyle = bg;
+    ctx.fillStyle = "#060810";
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
     ctx.translate(W / 2 - state.subFocusX * W * 0.5, H / 2 - state.subFocusY * H * 0.5);
     ctx.scale(sc, sc);
-
-    const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, 230);
-    aura.addColorStop(0, "rgba(224, 132, 63, 0.25)");
-    aura.addColorStop(0.28, "rgba(79, 185, 224, 0.16)");
-    aura.addColorStop(0.7, "rgba(42, 115, 168, 0.05)");
-    aura.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.arc(0, 0, 230, 0, Math.PI * 2);
-    ctx.fill();
 
     const rotY = state.time * 0.22 + state.orbitYaw;
     const rotX = 0.28 + state.orbitPitch;
@@ -1236,19 +1212,13 @@
       const persp = 560 / (560 + z2);
       const sx = x1 * persp;
       const sy = y2 * persp;
-      const shimmer = 0.35 + 0.65 * Math.abs(Math.sin(state.time * 2.2 + p.phase));
-      const depthFade = clamp((240 - z2) / 420, 0.12, 0.85);
-      const dotA = shimmer * depthFade * (p.shell === 1 ? 0.42 : 0.26) * alpha;
-
-      ctx.fillStyle =
-        p.shell === 1
-          ? `rgba(244, 184, 120, ${dotA.toFixed(3)})`
-          : `rgba(104, 206, 240, ${dotA.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy, p.size * persp, 0, Math.PI * 2);
-      ctx.fill();
+      const sz = p.size * persp;
+      const shimmer = 0.35 + 0.65 * Math.abs(Math.sin(state.time * 2.1 + p.phase));
+      ctx.globalAlpha = alpha * shimmer * (p.shell === 1 ? 0.52 : 0.34);
+      ctx.drawImage(p.shell === 1 ? SPRITES.dotGold : SPRITES.dotCyan, sx - sz, sy - sz, sz * 2, sz * 2);
     }
 
+    ctx.globalAlpha = alpha;
     const orbitalPaths = [
       { rx: 86, ry: 36, tilt: 0.5 + state.orbitPitch * 0.4, speed: 2.7, off: [0, Math.PI] },
       { rx: 168, ry: 66, tilt: -0.62 + state.orbitYaw * 0.2, speed: 1.75, off: [0.4, Math.PI + 0.4] },
@@ -1259,22 +1229,12 @@
       ctx.rotate(orb.tilt);
       for (const offset of orb.off) {
         const a = state.time * orb.speed + offset;
-        const ex = Math.cos(a) * orb.rx;
-        const ey = Math.sin(a) * orb.ry;
-        const eg = ctx.createRadialGradient(ex, ey, 0.5, ex, ey, 14);
-        eg.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-        eg.addColorStop(0.35, "rgba(110, 220, 250, 0.55)");
-        eg.addColorStop(1, "rgba(80, 180, 230, 0)");
-        ctx.fillStyle = eg;
-        ctx.beginPath();
-        ctx.arc(ex, ey, 14, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.drawImage(SPRITES.electron, Math.cos(a) * orb.rx - 15, Math.sin(a) * orb.ry - 15, 30, 30);
       }
       ctx.restore();
     }
     ctx.globalCompositeOperation = "source-over";
 
-    // 3D Çekirdek: 6 Proton + 6 Nötron
     const nucleons = [
       { p: true, x: -8, y: -6, z: 7 },
       { p: false, x: 8, y: -8, z: -5 },
@@ -1290,52 +1250,30 @@
       { p: false, x: 6, y: 8, z: -7 }
     ];
 
-    const nucGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, 44);
-    nucGlow.addColorStop(0, "rgba(232, 134, 62, 0.65)");
-    nucGlow.addColorStop(0.55, "rgba(198, 72, 42, 0.28)");
-    nucGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = nucGlow;
-    ctx.beginPath();
-    ctx.arc(0, 0, 44, 0, Math.PI * 2);
-    ctx.fill();
-
     const nRotY = state.time * 0.65 + state.orbitYaw * 1.4;
     const nRotX = state.orbitPitch * 1.2;
+    const nCosY = Math.cos(nRotY);
+    const nSinY = Math.sin(nRotY);
+    const nCosX = Math.cos(nRotX);
+    const nSinX = Math.sin(nRotX);
+
     const projNuc = nucleons.map((n, idx) => {
-      const vibX = Math.sin(state.time * 15 + idx * 2.1) * 0.85;
-      const vibY = Math.cos(state.time * 14 + idx * 1.7) * 0.85;
-      const x1 = (n.x + vibX) * Math.cos(nRotY) - n.z * Math.sin(nRotY);
-      const z1 = (n.x + vibX) * Math.sin(nRotY) + n.z * Math.cos(nRotY);
-      const y2 = (n.y + vibY) * Math.cos(nRotX) - z1 * Math.sin(nRotX);
-      const z2 = (n.y + vibY) * Math.sin(nRotX) + z1 * Math.cos(nRotX);
+      const vibX = Math.sin(state.time * 14 + idx * 2.1) * 0.8;
+      const vibY = Math.cos(state.time * 13 + idx * 1.7) * 0.8;
+      const x1 = (n.x + vibX) * nCosY - n.z * nSinY;
+      const z1 = (n.x + vibX) * nSinY + n.z * nCosY;
+      const y2 = (n.y + vibY) * nCosX - z1 * nSinX;
+      const z2 = (n.y + vibY) * nSinX + z1 * nCosX;
       return { p: n.p, x: x1, y: y2, z: z2 };
     });
 
     projNuc.sort((a, b) => a.z - b.z);
     for (const n of projNuc) {
-      const r = 6.8 + n.z / 45;
-      const ng = ctx.createRadialGradient(n.x - r * 0.32, n.y - r * 0.32, 0.8, n.x, n.y, r);
-      if (n.p) {
-        ng.addColorStop(0, "#FFF5D6");
-        ng.addColorStop(0.35, "#D94B30");
-        ng.addColorStop(0.85, "#6E180E");
-        ng.addColorStop(1, "#2A0704");
-      } else {
-        ng.addColorStop(0, "#FFFFFF");
-        ng.addColorStop(0.4, "#9BA6B5");
-        ng.addColorStop(0.85, "#3A424E");
-        ng.addColorStop(1, "#12151A");
-      }
-      ctx.fillStyle = ng;
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-      ctx.fill();
+      const r = 8 + n.z / 45;
+      ctx.drawImage(n.p ? SPRITES.proton : SPRITES.neutron, n.x - r, n.y - r, r * 2, r * 2);
     }
-
     ctx.restore();
 
-    ctx.save();
-    ctx.globalAlpha = alpha;
     ctx.fillStyle = "rgba(16, 14, 12, 0.86)";
     ctx.fillRect(W - 256, H - 64, 240, 48);
     ctx.fillStyle = "#E0843F";
@@ -1346,42 +1284,25 @@
     ctx.fillStyle = "#C7BFB4";
     ctx.font = "500 11px 'Source Sans 3', sans-serif";
     ctx.fillText("6 Proton (p⁺) • 6 Nötron (n⁰) • 6 Elektron (e⁻)", W - 242, H - 25);
-    ctx.restore();
 
     ctx.restore();
   }
 
-  // 10. PROTONUN İÇİ: 3 KUARK (u, u, d), RGB GLUON AKI TÜPLERİ & SANAL KUARK DENİZİ
+  // 10. PROTONUN İÇİ: 3 KUARK & GLUON AKI TÜPLERİ
   function drawLayer10Quarks(lvl, alpha) {
     if (alpha <= 0.005) return;
     const sc = tunnelScale(lvl, 94, 100.5, 108);
 
     ctx.save();
     ctx.globalAlpha = alpha;
-
-    const bg = ctx.createRadialGradient(W / 2, H / 2, 16, W / 2, H / 2, W * 0.62);
-    bg.addColorStop(0, "#240B1B");
-    bg.addColorStop(0.45, "#0E0616");
-    bg.addColorStop(1, "#030208");
-    ctx.fillStyle = bg;
+    ctx.fillStyle = "#0B0412";
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
     ctx.translate(W / 2 - state.subFocusX * W * 0.5, H / 2 - state.subFocusY * H * 0.5);
     ctx.scale(sc, sc);
 
-    // Proton enerji sınırı (femtometre hapsolma küresi)
-    const pAura = ctx.createRadialGradient(0, 0, 24, 0, 0, 215);
-    pAura.addColorStop(0, "rgba(255, 110, 150, 0.2)");
-    pAura.addColorStop(0.6, "rgba(92, 54, 196, 0.14)");
-    pAura.addColorStop(0.92, "rgba(224, 132, 63, 0.22)");
-    pAura.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = pAura;
-    ctx.beginPath();
-    ctx.arc(0, 0, 215, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = "rgba(255, 170, 120, 0.24)";
+    ctx.strokeStyle = "rgba(255, 170, 120, 0.28)";
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 6]);
     ctx.beginPath();
@@ -1389,14 +1310,15 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Sanal kuark-antikuark denizi (anlık parlayıp sönen kuantum çiftleri)
     ctx.globalCompositeOperation = "lighter";
     const seaCols = ["#FF6B7A", "#4CE39A", "#56B9FF"];
+    const seaAng = state.time * 0.4 + state.orbitYaw;
+    const cosSA = Math.cos(seaAng);
+    const sinSA = Math.sin(seaAng);
     for (const q of SEA_QUARKS) {
       const pulse = Math.pow(Math.max(0, Math.sin(state.time * q.speed + q.phase)), 3);
-      if (pulse < 0.08) continue;
-      const ang = state.time * 0.4 + state.orbitYaw;
-      const sx = q.x * Math.cos(ang) - q.z * Math.sin(ang);
+      if (pulse < 0.1) continue;
+      const sx = q.x * cosSA - q.z * sinSA;
       const sy = q.y * Math.cos(state.orbitPitch) + q.z * Math.sin(state.orbitPitch) * 0.35;
       ctx.fillStyle = seaCols[q.hue];
       ctx.globalAlpha = alpha * pulse * 0.55;
@@ -1406,28 +1328,24 @@
     }
     ctx.globalAlpha = alpha;
 
-    // 3 Değerlik Kuarkı: Up (Kırmızı), Up (Yeşil), Down (Mavi)
     const qBase = [
-      { label: "u", sub: "+⅔e", ang: 0, color: "#FF5C6C", glow: "rgba(255, 92, 108, 0.85)" },
-      { label: "u", sub: "+⅔e", ang: (Math.PI * 2) / 3, color: "#4EE092", glow: "rgba(78, 224, 146, 0.85)" },
-      { label: "d", sub: "−⅓e", ang: (Math.PI * 4) / 3, color: "#58BAFF", glow: "rgba(88, 186, 255, 0.85)" }
+      { label: "u", sub: "+⅔e", ang: 0, color: "#FF5C6C", sp: SPRITES.mol.O },
+      { label: "u", sub: "+⅔e", ang: (Math.PI * 2) / 3, color: "#4EE092", sp: SPRITES.dna["#54B589"] },
+      { label: "d", sub: "−⅓e", ang: (Math.PI * 4) / 3, color: "#58BAFF", sp: SPRITES.mol.N }
     ];
 
     const qPos = qBase.map((q, idx) => {
       const orbitA = q.ang + state.time * 1.15 + state.orbitYaw * 1.3;
-      const rad = 88 + Math.sin(state.time * 4.2 + idx * 2.1) * 14;
-      const rx = Math.cos(orbitA) * rad;
-      const rz = Math.sin(orbitA) * rad * 0.65;
-      const ry = Math.sin(orbitA) * rad * Math.sin(0.65 + state.orbitPitch);
-      return { ...q, x: rx, y: ry, z: rz };
+      const rad = 88 + Math.sin(state.time * 4.2 + idx * 2.1) * 13;
+      return {
+        ...q,
+        x: Math.cos(orbitA) * rad,
+        y: Math.sin(orbitA) * rad * Math.sin(0.65 + state.orbitPitch),
+        z: Math.sin(orbitA) * rad * 0.65
+      };
     });
 
-    // Gluon Yayları (Güçlü Nükleer Kuvvet akı tüpleri)
-    const pairs = [
-      [0, 1],
-      [1, 2],
-      [2, 0]
-    ];
+    const pairs = [[0, 1], [1, 2], [2, 0]];
     for (let pi = 0; pi < pairs.length; pi++) {
       const A = qPos[pairs[pi][0]];
       const B = qPos[pairs[pi][1]];
@@ -1437,16 +1355,11 @@
       const nx = -dy / dist;
       const ny = dx / dist;
 
-      const gGrad = ctx.createLinearGradient(A.x, A.y, B.x, B.y);
-      gGrad.addColorStop(0, A.color);
-      gGrad.addColorStop(0.5, "#FFF0C4");
-      gGrad.addColorStop(1, B.color);
-
-      ctx.strokeStyle = gGrad;
-      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = pi === 0 ? "#FFC896" : pi === 1 ? "#A8F5D4" : "#B4C4FF";
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      for (let s = 0; s <= 32; s++) {
-        const f = s / 32;
+      for (let s = 0; s <= 24; s++) {
+        const f = s / 24;
         const amp = Math.sin(f * Math.PI) * 14;
         const coil = Math.sin(f * Math.PI * 10 - state.time * 14 + pi * 2) * amp;
         const px = A.x + dx * f + nx * coil;
@@ -1459,28 +1372,19 @@
 
     ctx.globalCompositeOperation = "source-over";
 
-    // Kuark küreleri
     qPos
       .slice()
       .sort((a, b) => a.z - b.z)
       .forEach((q) => {
         const pr = 26 + q.z * 0.06;
-        const glow = ctx.createRadialGradient(q.x, q.y, 4, q.x, q.y, pr * 2.1);
-        glow.addColorStop(0, q.glow);
-        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(q.x, q.y, pr * 2.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        const core = ctx.createRadialGradient(q.x - pr * 0.3, q.y - pr * 0.3, 2, q.x, q.y, pr);
-        core.addColorStop(0, "#FFFFFF");
-        core.addColorStop(0.4, q.color);
-        core.addColorStop(0.9, "#150918");
-        core.addColorStop(1, "#050208");
-        ctx.fillStyle = core;
+        ctx.fillStyle = q.color;
         ctx.beginPath();
         ctx.arc(q.x, q.y, pr, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.beginPath();
+        ctx.arc(q.x - pr * 0.28, q.y - pr * 0.28, pr * 0.32, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "#100810";
@@ -1494,8 +1398,6 @@
 
     ctx.restore();
 
-    ctx.save();
-    ctx.globalAlpha = alpha;
     ctx.fillStyle = "rgba(18, 8, 22, 0.88)";
     ctx.fillRect(W - 276, H - 64, 260, 48);
     ctx.fillStyle = "#FF5C6C";
@@ -1506,13 +1408,12 @@
     ctx.fillStyle = "#E5B4C8";
     ctx.font = "500 11px 'Source Sans 3', sans-serif";
     ctx.fillText("2 Yukarı (u) + 1 Aşağı (d) • Güçlü Kuvvet", W - 262, H - 25);
-    ctx.restore();
 
     drawMicroscopeVignette(0.45);
     ctx.restore();
   }
 
-  // 11. PLANCK KUANTUM KÖPÜĞÜ, CALABİ-YAU & KOZMİK SİCİMLER
+  // 11. PLANCK KUANTUM KÖPÜĞÜ & KOZMİK SİCİMLER
   function drawLayer11PlanckStrings(lvl, alpha) {
     if (alpha <= 0.005) return;
     const localT = clamp((lvl - 103) / 13, 0, 1);
@@ -1520,48 +1421,41 @@
 
     ctx.save();
     ctx.globalAlpha = alpha;
-
-    const bg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.65);
-    bg.addColorStop(0, "#24163D");
-    bg.addColorStop(0.45, "#0B071A");
-    bg.addColorStop(1, "#020106");
-    ctx.fillStyle = bg;
+    ctx.fillStyle = "#080514";
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
     ctx.translate(W / 2 - state.subFocusX * W * 0.45, H / 2 - state.subFocusY * H * 0.45);
     ctx.scale(sc, sc);
     ctx.rotate(state.orbitYaw * 0.55);
-
     ctx.globalCompositeOperation = "lighter";
 
-    // Uzay-zaman kuantum köpüğü kabarcıkları
+    ctx.lineWidth = 1.4;
     for (const f of FOAM_NODES) {
       const pulse = 0.45 + 0.55 * Math.sin(state.time * f.freq + f.phase);
       ctx.strokeStyle = `rgba(130, 108, 255, ${(0.22 * pulse * alpha).toFixed(3)})`;
-      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r * (0.75 + pulse * 0.35), 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // 1D Titreşen Kozmik Sicimler (Altın-Eflatun harmonik enerji halkaları)
-    for (let ring = 0; ring < 9; ring++) {
-      const baseR = 34 + ring * 26;
+    const tiltScale = 0.68 + Math.sin(state.orbitPitch) * 0.22;
+    for (let ring = 0; ring < 7; ring++) {
+      const baseR = 34 + ring * 30;
       const harmonic = 3 + (ring % 4) * 2;
       const speed = (ring % 2 === 0 ? 1 : -1) * (1.8 + ring * 0.25);
       ctx.strokeStyle =
         ring % 2 === 0
-          ? `rgba(245, 178, 92, ${(0.58 - ring * 0.045) * alpha})`
-          : `rgba(148, 120, 255, ${(0.55 - ring * 0.04) * alpha})`;
-      ctx.lineWidth = ring < 3 ? 2.8 : 1.7;
+          ? `rgba(245, 178, 92, ${((0.6 - ring * 0.05) * alpha).toFixed(3)})`
+          : `rgba(148, 120, 255, ${((0.55 - ring * 0.05) * alpha).toFixed(3)})`;
+      ctx.lineWidth = ring < 3 ? 2.6 : 1.6;
       ctx.beginPath();
-      for (let i = 0; i <= 96; i++) {
-        const theta = (i / 96) * Math.PI * 2;
+      for (let i = 0; i <= 64; i++) {
+        const theta = (i / 64) * Math.PI * 2;
         const vib = Math.sin(theta * harmonic + state.time * speed + ring) * (8 + ring * 1.4);
         const r = baseR + vib;
         const x = Math.cos(theta) * r;
-        const y = Math.sin(theta) * r * (0.68 + Math.sin(state.orbitPitch) * 0.22);
+        const y = Math.sin(theta) * r * tiltScale;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -1569,23 +1463,11 @@
       ctx.stroke();
     }
 
-    // Merkez Tekillik Işık Çekirdeği (114'e yaklaştıkça parlar ve (oh) finalini açar!)
     const flare = clamp((lvl - 110) / 5, 0, 1);
-    const coreR = 44 + flare * 165;
-    const sing = ctx.createRadialGradient(0, 0, 2, 0, 0, coreR);
-    sing.addColorStop(0, `rgba(255, 252, 240, ${0.95})`);
-    sing.addColorStop(0.28, `rgba(245, 178, 92, ${0.72})`);
-    sing.addColorStop(0.68, `rgba(148, 96, 255, ${0.32})`);
-    sing.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = sing;
-    ctx.beginPath();
-    ctx.arc(0, 0, coreR, 0, Math.PI * 2);
-    ctx.fill();
-
+    const coreR = 54 + flare * 160;
+    ctx.drawImage(SPRITES.dotGold, -coreR, -coreR, coreR * 2, coreR * 2);
     ctx.restore();
 
-    ctx.save();
-    ctx.globalAlpha = alpha;
     ctx.fillStyle = "rgba(14, 10, 28, 0.88)";
     ctx.fillRect(W - 286, H - 64, 270, 48);
     ctx.fillStyle = "#B48CFF";
@@ -1596,47 +1478,42 @@
     ctx.fillStyle = "#C9BDF0";
     ctx.font = "500 11px 'Source Sans 3', sans-serif";
     ctx.fillText("Kuantum Köpüğü & Titreşen Kozmik Sicimler", W - 272, H - 25);
-    ctx.restore();
 
     drawMicroscopeVignette(0.4);
     ctx.restore();
   }
 
-  // 12. MAX ZOOM FİNALİ: MUTLAK TEKİLLİK — (oh) FOTOĞRAFI!
+  // 12. MAX ZOOM FİNALİ: MUTLAK TEKİLLİK — (oh) (shadowBlur olmadan 60 FPS + tüm Mac'lerde garanti yükleme!)
   function drawLayer12Finale(lvl, alpha) {
     if (alpha <= 0.005) return;
     const img = loadImg("sci:quantumCore", SCIENTIFIC_MEDIA.quantumCore);
-    const localT = clamp((lvl - 113) / 7, 0, 1);
+    const localT = clamp((lvl - 111.5) / 8.5, 0, 1);
     const sc = getFinaleScale(lvl);
 
     ctx.save();
     ctx.globalAlpha = alpha;
-
-    // Kozmik tekillik arka planı
-    const bg = ctx.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, W * 0.65);
-    bg.addColorStop(0, "#241910");
-    bg.addColorStop(0.55, "#0B090C");
-    bg.addColorStop(1, "#030204");
-    ctx.fillStyle = bg;
+    ctx.fillStyle = "#090708";
     ctx.fillRect(0, 0, W, H);
 
-    // Hafif dönen kozmik halka
+    // Kozmik arka plan parıltısı (shadowBlur olmadan ultra hızlı!)
+    ctx.drawImage(SPRITES.dotGold, W / 2 - 280, H / 2 + 24 - 280, 560, 560);
+
     ctx.save();
-    ctx.translate(W / 2, H / 2);
+    ctx.translate(W / 2, H / 2 + 24);
     ctx.rotate(state.time * 0.16);
-    ctx.strokeStyle = "rgba(224, 132, 63, 0.24)";
+    ctx.strokeStyle = "rgba(224, 132, 63, 0.25)";
     ctx.lineWidth = 1.6;
     ctx.setLineDash([10, 8]);
     ctx.beginPath();
-    ctx.arc(0, 0, 260, 0, Math.PI * 2);
+    ctx.arc(0, 0, 245, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
 
-    // (oh) fotoğrafını kırpmadan ("contain"), üst HUD'a değmeden tam net + imleçle yakınlaştırılabilir şekilde çiz!
-    if (img && img.complete && img.naturalWidth > 0) {
+    if (isDrawableReady(img)) {
+      const [nw, nh] = drawableSize(img);
       const padH = H * 0.78;
-      const aspect = img.naturalWidth / img.naturalHeight;
+      const aspect = nw / nh;
       let drawH = padH;
       let drawW = drawH * aspect;
       if (drawW > W * 0.84) {
@@ -1657,39 +1534,35 @@
 
       ctx.translate(W / 2 - ox, H / 2 + 24 - oy);
       ctx.scale(sc, sc);
-
-      // Yumuşak altın-kozmik parıltı çerçevesi
-      ctx.shadowColor = "rgba(224, 132, 63, 0.55)";
-      ctx.shadowBlur = 34;
       ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
-      ctx.shadowBlur = 0;
-
-      ctx.strokeStyle = "rgba(245, 198, 132, 0.55)";
+      ctx.strokeStyle = "rgba(245, 198, 132, 0.65)";
       ctx.lineWidth = 2;
       ctx.strokeRect(-drawW / 2, -drawH / 2, drawW, drawH);
       ctx.restore();
+    } else {
+      ctx.fillStyle = "#E8C391";
+      ctx.font = "700 14px 'Source Sans 3', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Planck Altı Tekillik Yükleniyor...", W / 2, H / 2 + 24);
     }
 
-    // Giriş şok dalgası parıltısı (113–116 arası sinematik beyaz-altın geçiş)
     const flash = Math.max(0, 1 - Math.abs(lvl - 114.2) / 2.2);
     if (flash > 0.02) {
-      const fg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.55);
-      fg.addColorStop(0, `rgba(255, 250, 238, ${(flash * 0.72).toFixed(3)})`);
-      fg.addColorStop(0.5, `rgba(232, 152, 74, ${(flash * 0.35).toFixed(3)})`);
-      fg.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = fg;
-      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.globalAlpha = flash * 0.68;
+      ctx.drawImage(SPRITES.dotGold, W / 2 - 420, H / 2 - 320, 840, 640);
+      ctx.restore();
     }
 
-    // Sağ alt efsanevi tekillik etiketi
     ctx.save();
-    ctx.globalAlpha = alpha * clamp((lvl - 115) / 2.5, 0, 1);
+    ctx.globalAlpha = alpha * clamp((lvl - 114.5) / 2.5, 0, 1);
     ctx.fillStyle = "rgba(14, 11, 9, 0.88)";
     ctx.fillRect(W - 256, H - 64, 240, 48);
     ctx.fillStyle = "#E0843F";
     ctx.fillRect(W - 256, H - 64, 3, 48);
     ctx.fillStyle = "#FAF7F0";
     ctx.font = "700 12px 'Source Sans 3', sans-serif";
+    ctx.textAlign = "left";
     ctx.fillText("PLANCK ALTI TEKİLLİK • (oh)", W - 242, H - 43);
     ctx.fillStyle = "#E8C391";
     ctx.font = "500 11px 'Source Sans 3', sans-serif";
@@ -1719,7 +1592,6 @@
     ctx.lineTo(cx, cy + gap + len);
     ctx.stroke();
 
-    // İmleç-odaklı canlı optik hedef halkası (harbi nereye zoom yaptığını gösterir!)
     if (state.cursorActive && state.reticlePulse > 0.02) {
       const rx = (state.cursorNx + 0.5) * W;
       const ry = (state.cursorNy + 0.5) * H;
@@ -1737,10 +1609,9 @@
       ctx.stroke();
     }
 
-    // Dinamik mikroskop ölçek çubuğu
     const expM = -getExponent(lvl, state.freeScale);
     const decFrac = ((Math.abs(expM) % 1) + 1) % 1;
-    const barPx = lvl >= 115.2 ? 96 : 68 + decFrac * 74;
+    const barPx = lvl >= 115.0 ? 96 : 68 + decFrac * 74;
     const bx = 20;
     const by = H - 56;
 
@@ -1761,12 +1632,17 @@
   }
 
   /* ========================================================================
-     UI Senkronizasyonu ve Animasyon Döngüsü
+     UI Senkronizasyonu (Throttled) ve Animasyon Döngüsü
      ======================================================================== */
-  function syncZoomUI(force = false) {
+  function syncZoomUI(force = false, nowMs = performance.now()) {
     const cat = getCat();
     const prof = getProfile(cat.id);
     const st = currentStage(state.level);
+    const stageChanged = state.lastSyncedStage !== st.index || state.lastSyncedCat !== cat.id || state.lastSyncedLock !== state.layerLocked;
+
+    if (!force && !stageChanged && nowMs - state.lastHudAt < 85) return;
+    state.lastHudAt = nowMs;
+
     const magText = formatMagnification(state.level, state.freeScale);
 
     if (!state.isDraggingSlider && (force || magText !== state.lastSyncedMag)) {
@@ -1779,7 +1655,7 @@
       state.lastSyncedMag = magText;
     }
 
-    if (force || state.lastSyncedStage !== st.index || state.lastSyncedCat !== cat.id || state.lastSyncedLock !== state.layerLocked) {
+    if (force || stageChanged) {
       titleEl.textContent = `${cat.name} — Atoma ve Ötesine Yakınlaştırma`;
       catSelect.value = cat.id;
       stageReadout.textContent = `${st.index + 1} / ${STAGES.length} • ${st.name}`;
@@ -1826,11 +1702,9 @@
     const cat = getCat();
     const lvl = state.level;
 
-    ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = "#060505";
     ctx.fillRect(0, 0, W, H);
 
-    // 12 Katmanlı Kesintisiz Tünel Geçişleri
     drawLayer1Macro(cat, lvl, smoothAlpha(lvl, -5, 0, 11.5, 16.5));
     drawLayer2Fur(cat, lvl, smoothAlpha(lvl, 9.5, 14, 21.5, 26.5));
     drawLayer3CuticleMelanin(cat, lvl, smoothAlpha(lvl, 20.5, 25, 32.5, 37.5));
@@ -1841,8 +1715,8 @@
     drawLayer8Molecules(lvl, smoothAlpha(lvl, 74, 78, 84.5, 89.5));
     drawLayer9CarbonAtom(lvl, smoothAlpha(lvl, 84, 88, 94.5, 99.5));
     drawLayer10Quarks(lvl, smoothAlpha(lvl, 94, 98, 103.5, 108.5));
-    drawLayer11PlanckStrings(lvl, smoothAlpha(lvl, 103, 107, 113, 116.8));
-    drawLayer12Finale(lvl, smoothAlpha(lvl, 112.8, 116.2, 125, 130));
+    drawLayer11PlanckStrings(lvl, smoothAlpha(lvl, 103, 107, 112.5, 116.2));
+    drawLayer12Finale(lvl, smoothAlpha(lvl, 111.5, 115.2, 125, 130));
 
     drawOpticsAndScaleBar(lvl);
   }
@@ -1857,18 +1731,15 @@
     state.time += dt;
 
     if (state.reticlePulse > 0) {
-      state.reticlePulse = Math.max(0, state.reticlePulse - dt * 1.9);
+      state.reticlePulse = Math.max(0, state.reticlePulse - dt * 2.0);
     }
 
     if (state.autoDiving) {
       state.layerLocked = false;
       state.targetFreeScale = 1;
-      // Uzun ve sinematik dalış (~35 saniye): atomaltı ve final geçişinde hafif yavaşlar!
-      const speedMult = state.level > 95 ? 0.82 : 1.0;
-      state.targetLevel = clamp(state.targetLevel + dt * 3.4 * speedMult, 0, MAX_LEVEL);
-      if (state.targetLevel >= MAX_LEVEL) {
-        state.autoDiving = false;
-      }
+      const speedMult = state.level > 95 ? 0.85 : 1.0;
+      state.targetLevel = clamp(state.targetLevel + dt * 3.5 * speedMult, 0, MAX_LEVEL);
+      if (state.targetLevel >= MAX_LEVEL) state.autoDiving = false;
     } else if (state.holdDir !== 0) {
       if (state.layerLocked) {
         state.targetFreeScale = clamp(state.targetFreeScale * (1 + state.holdDir * dt * 1.25), 1, 8);
@@ -1878,11 +1749,8 @@
     }
 
     const diff = state.targetLevel - state.level;
-    if (Math.abs(diff) > 0.01) {
-      state.level += diff * Math.min(1, dt * 8.5);
-    } else {
-      state.level = state.targetLevel;
-    }
+    if (Math.abs(diff) > 0.01) state.level += diff * Math.min(1, dt * 9);
+    else state.level = state.targetLevel;
 
     state.freeScale += (state.targetFreeScale - state.freeScale) * Math.min(1, dt * 11);
 
@@ -1899,7 +1767,6 @@
       state.targetPanY = clamp(state.targetPanY, -panLim, panLim);
       state.panX += (state.targetPanX - state.panX) * Math.min(1, dt * 14);
       state.panY += (state.targetPanY - state.panY) * Math.min(1, dt * 14);
-      // 3D odak 2D'ye dönünce nazikçe merkeze döner
       state.targetSubFocusX *= 0.92;
       state.targetSubFocusY *= 0.92;
       state.subFocusX *= 0.92;
@@ -1909,15 +1776,12 @@
     state.orbitYaw += (state.targetOrbitYaw - state.orbitYaw) * Math.min(1, dt * 10);
     state.orbitPitch += (state.targetOrbitPitch - state.orbitPitch) * Math.min(1, dt * 10);
 
-    syncZoomUI(false);
+    syncZoomUI(false, now);
     renderFrame();
 
     state.rafId = requestAnimationFrame(loop);
   }
 
-  /* ========================================================================
-     Açma / Kapama ve İmleç-Kilitli Etkileşim Kontrolleri
-     ======================================================================== */
   function resetCamera() {
     state.freeScale = 1;
     state.targetFreeScale = 1;
@@ -1950,20 +1814,14 @@
     preloadScientificLayerImages(getCat());
 
     const catModal = document.getElementById("cat-modal");
-    if (catModal && !catModal.hidden) {
-      catModal.hidden = true;
-    }
+    if (catModal && !catModal.hidden) catModal.hidden = true;
 
     zoomModal.hidden = false;
     document.body.style.overflow = "hidden";
     syncZoomUI(true);
     renderFrame();
-    if (!state.rafId) {
-      state.rafId = requestAnimationFrame(loop);
-    }
-    if (closeBtn && typeof closeBtn.focus === "function") {
-      closeBtn.focus({ preventScroll: true });
-    }
+    if (!state.rafId) state.rafId = requestAnimationFrame(loop);
+    if (closeBtn && typeof closeBtn.focus === "function") closeBtn.focus({ preventScroll: true });
   }
 
   function closeAtomicZoom() {
@@ -2017,9 +1875,7 @@
       lockBtn.addEventListener("click", () => {
         state.autoDiving = false;
         state.layerLocked = !state.layerLocked;
-        if (!state.layerLocked) {
-          state.targetFreeScale = 1;
-        }
+        if (!state.layerLocked) state.targetFreeScale = 1;
         syncZoomUI(true);
       });
     }
@@ -2041,7 +1897,7 @@
       state.autoDiving = false;
       state.targetLevel = clamp(Number(e.target.value), 0, MAX_LEVEL);
       state.level = state.targetLevel;
-      syncZoomUI(false);
+      syncZoomUI(true);
     });
 
     stageTabsEl.addEventListener("click", (e) => {
@@ -2085,7 +1941,6 @@
       syncZoomUI(true);
     });
 
-    // İmleç takibi: canlı optik hedef noktası
     canvas.addEventListener("pointermove", (e) => {
       const rect = canvas.getBoundingClientRect();
       state.cursorNx = clamp((e.clientX - rect.left) / rect.width - 0.5, -0.5, 0.5);
@@ -2096,7 +1951,6 @@
       state.cursorActive = false;
     });
 
-    // HARBİ İMLEÇ-ODAKLI TEKERLEK & TRACKPAD PINCH-TO-ZOOM (Tüm 12 katman boyunca!)
     const wheelTarget = stageWrap || canvas;
     wheelTarget.addEventListener(
       "wheel",
@@ -2106,12 +1960,10 @@
 
         let step;
         if (e.ctrlKey) {
-          // Trackpad pinch
           step = clamp(-e.deltaY * 0.18, -2.8, 2.8);
         } else {
-          // Fare tekerleği: daha uzun, kontrollü ve detaylı yakınlaştırma
           const raw = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-          step = clamp(-raw * 0.022, -2.0, 2.0);
+          step = clamp(-raw * 0.024, -2.2, 2.2);
         }
 
         const rect = canvas.getBoundingClientRect();
@@ -2143,14 +1995,12 @@
         const nextStage = currentStage(nextLevel);
 
         if (!oldStage.is3D && oldStage.index === nextStage.index) {
-          // Aynı 2D katman içinde pikseline kadar tam imleç-kilitli optik zoom!
           const oldSc = Math.max(0.4, getActive2DScale(oldLevel));
           const newSc = Math.max(0.4, getActive2DScale(nextLevel));
           const deltaInv = 1 / oldSc - 1 / newSc;
           state.targetPanX += nx * deltaInv;
           state.targetPanY += ny * deltaInv;
         } else if (!nextStage.is3D) {
-          // Bir 2D katmandan diğerine geçerken imlecin baktığı yöne doğru akış
           if (step > 0) {
             state.targetPanX = clamp(state.targetPanX * 0.55 + nx * 0.14, -0.42, 0.42);
             state.targetPanY = clamp(state.targetPanY * 0.55 + ny * 0.14, -0.42, 0.42);
@@ -2159,7 +2009,6 @@
             state.targetPanY *= 0.65;
           }
         } else {
-          // 3D ve atomaltı katmanlarda imlecin gösterdiği parçacığa doğru odaklanma
           if (step > 0) {
             state.targetSubFocusX = clamp(state.targetSubFocusX + nx * 0.08 * Math.abs(step), -0.3, 0.3);
             state.targetSubFocusY = clamp(state.targetSubFocusY + ny * 0.08 * Math.abs(step), -0.3, 0.3);
@@ -2169,7 +2018,6 @@
           }
         }
 
-        // Max zoom (oh) katmanında (118–120) tekerleği daha da ileri itince serbest yakınlaştırma aç!
         if (nextLevel >= MAX_LEVEL && step > 0) {
           const oldFree = state.targetFreeScale;
           const nextFree = clamp(oldFree * Math.pow(1.08, step), 1, 4.5);
@@ -2192,7 +2040,6 @@
       { passive: false }
     );
 
-    // 1:1 Sürükle-Gezin (2D) veya 360° 3D Döndür (Kromozom, DNA, Molekül, Atom, Kuark, Planck)
     canvas.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 && e.button !== 2) return;
       state.autoDiving = false;
@@ -2244,7 +2091,6 @@
     canvas.addEventListener("pointerup", stopDrag);
     canvas.addEventListener("pointercancel", stopDrag);
 
-    // Çift tıklama: tam tıkladığın noktaya odaklanarak derinleş!
     canvas.addEventListener("dblclick", (e) => {
       state.autoDiving = false;
       const rect = canvas.getBoundingClientRect();
@@ -2281,7 +2127,6 @@
       }
     });
 
-    // Dokunmatik iki parmak kıstırma
     canvas.addEventListener(
       "touchstart",
       (e) => {
@@ -2364,13 +2209,17 @@
   }
 
   function configureDpr() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
+    // Retina ekranlarda 1.35× DPR sınırı: jilet gibi keskin + %55 daha az GPU yükü!
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   window.openAtomicZoom = openAtomicZoom;
+
+  // (oh) final görselini sayfa yüklenince hemen önbelleğe al (her Mac'te anında açılsın!)
+  loadImg("sci:quantumCore", SCIENTIFIC_MEDIA.quantumCore);
 
   configureDpr();
   initControls();

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- Üst Gezinme Çubuğu -->
@@ -613,6 +613,50 @@
               <div class="game-highscore-pill" id="game-highscore-pill">En Yüksek Skor: 0</div>
             </div>
           </div>
+
+          <!-- Canlı Küresel Avcılar Sıralaması (Leaderboard) -->
+          <div class="game-leaderboard" id="game-leaderboard">
+            <div class="lb-head">
+              <div class="lb-title-wrap">
+                <p class="lb-kicker">CANLI SKOR TABLOSU</p>
+                <h3>Av Arenası Liderlik Tablosu</h3>
+              </div>
+              <div class="lb-head-right">
+                <span class="lb-player-pill" id="lb-player-pill">Avcı: Misafir</span>
+                <span class="lb-sync-badge" id="lb-sync-status">● Yükleniyor...</span>
+                <button class="icon-mini-btn" id="lb-refresh-btn" type="button" title="Küresel skor tablosunu yenile">↻ Yenile</button>
+              </div>
+            </div>
+
+            <div class="lb-filter-bar" id="lb-filter-bar" role="tablist" aria-label="Liderlik tablosu avcı filtresi">
+              <button class="lb-filter-btn active" data-lb-filter="all" type="button">Tümü</button>
+              <button class="lb-filter-btn" data-lb-filter="cheetah" type="button">Çita</button>
+              <button class="lb-filter-btn" data-lb-filter="serval" type="button">Serval</button>
+              <button class="lb-filter-btn" data-lb-filter="leopard" type="button">Leopar</button>
+              <button class="lb-filter-btn" data-lb-filter="black-footed-cat" type="button">Kara Ayaklı</button>
+              <button class="lb-filter-btn" data-lb-filter="sand-cat" type="button">Kum Kedisi</button>
+            </div>
+
+            <div class="lb-table-wrap">
+              <table class="lb-table" aria-label="2D Av Oyunu Yüksek Skor Sıralaması">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Avcı (Nickname)</th>
+                    <th>Tür</th>
+                    <th>Skor</th>
+                    <th>Av / Kombo</th>
+                    <th>Seviye</th>
+                  </tr>
+                </thead>
+                <tbody id="lb-rows">
+                  <tr>
+                    <td colspan="6" class="lb-empty">Skorlar yükleniyor...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -914,9 +958,9 @@
     </div>
   </div>
 
-  <script src="data/cats.js"></script>
-  <script src="app.js"></script>
-  <script src="game.js"></script>
-  <script src="atomic-zoom.js"></script>
+  <script src="data/cats.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+  <script src="game.js?v=3"></script>
+  <script src="atomic-zoom.js?v=3"></script>
 </body>
 </html>

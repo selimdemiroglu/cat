@@ -4281,3 +4281,239 @@ select {
   opacity: 0.48;
   cursor: not-allowed;
 }
+
+/* ==========================================================================
+   2D Oyun Nickname Girişi & Canlı Küresel Liderlik Tablosu
+   ========================================================================== */
+
+.overlay-nick-box {
+  margin: 0.95rem 0 0.25rem;
+  text-align: left;
+}
+
+.overlay-nick-box label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ng-yellow);
+  margin-bottom: 0.35rem;
+}
+
+.overlay-nick-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.overlay-nick-input {
+  flex: 1;
+  background: #14110e;
+  border: 1.5px solid #443c34;
+  color: var(--ng-white);
+  padding: 0.62rem 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.overlay-nick-input:focus {
+  border-color: var(--ng-yellow);
+  box-shadow: 0 0 0 3px rgba(224, 132, 63, 0.22);
+}
+
+.overlay-nick-input.is-invalid {
+  border-color: #ff6257;
+  box-shadow: 0 0 0 3px rgba(255, 98, 87, 0.24);
+}
+
+.overlay-nick-error {
+  margin: 0.32rem 0 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #ff8075;
+  min-height: 1.05em;
+}
+
+.game-leaderboard {
+  border-top: 1px solid #2b2520;
+  background: #110e0c;
+  padding: 1.25rem 1.4rem 1.45rem;
+}
+
+.lb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-bottom: 0.95rem;
+}
+
+.lb-kicker {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--ng-yellow);
+}
+
+.lb-title-wrap h3 {
+  margin: 0.12rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  color: var(--ng-white);
+}
+
+.lb-head-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.lb-player-pill {
+  background: rgba(224, 132, 63, 0.14);
+  border: 1px solid rgba(224, 132, 63, 0.42);
+  color: #f5d1a4;
+  padding: 0.28rem 0.68rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.lb-sync-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #8ee0ad;
+  padding: 0.26rem 0.62rem;
+  background: rgba(68, 178, 114, 0.12);
+  border: 1px solid rgba(68, 178, 114, 0.35);
+}
+
+.lb-sync-badge.is-local {
+  color: #e8c391;
+  background: rgba(224, 132, 63, 0.12);
+  border-color: rgba(224, 132, 63, 0.35);
+}
+
+.lb-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.lb-filter-btn {
+  background: #1a1613;
+  border: 1px solid #332c26;
+  color: var(--ng-body-dark);
+  padding: 0.34rem 0.72rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.lb-filter-btn:hover {
+  border-color: var(--ng-yellow);
+  color: var(--ng-white);
+}
+
+.lb-filter-btn.active {
+  background: var(--ng-yellow);
+  border-color: var(--ng-yellow);
+  color: var(--ng-black);
+}
+
+.lb-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #29231e;
+  background: #161210;
+}
+
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  color: var(--ng-body-dark);
+}
+
+.lb-table thead th {
+  text-align: left;
+  padding: 0.62rem 0.85rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ng-muted-dark);
+  background: #1d1814;
+  border-bottom: 1px solid #2e2721;
+  white-space: nowrap;
+}
+
+.lb-table tbody td {
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid #241f1b;
+  white-space: nowrap;
+}
+
+.lb-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.lb-table tbody tr.is-me {
+  background: rgba(224, 132, 63, 0.13);
+}
+
+.lb-table tbody tr.is-me td {
+  color: var(--ng-white);
+}
+
+.lb-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  font-weight: 800;
+  color: var(--ng-muted-dark);
+}
+
+.lb-rank-badge.top-1 {
+  color: #ffd45c;
+}
+
+.lb-rank-badge.top-2 {
+  color: #dce2ea;
+}
+
+.lb-rank-badge.top-3 {
+  color: #e49c62;
+}
+
+.lb-nick {
+  font-weight: 800;
+  color: var(--ng-white);
+}
+
+.lb-score-val {
+  font-weight: 800;
+  color: #f3b169;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-lvl-pill {
+  display: inline-block;
+  padding: 0.14rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(84, 181, 137, 0.15);
+  color: #9be8bf;
+  border: 1px solid rgba(84, 181, 137, 0.35);
+}
+
+.lb-empty {
+  text-align: center;
+  padding: 1.5rem 1rem !important;
+  color: var(--ng-muted-dark);
+}

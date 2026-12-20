@@ -34,6 +34,223 @@
   const overlayEl = document.getElementById("game-overlay");
   const overlayCardEl = document.getElementById("game-overlay-card");
   const highScorePillEl = document.getElementById("game-highscore-pill");
+  const lbRowsEl = document.getElementById("lb-rows");
+  const lbFilterBarEl = document.getElementById("lb-filter-bar");
+  const lbSyncStatusEl = document.getElementById("lb-sync-status");
+  const lbRefreshBtn = document.getElementById("lb-refresh-btn");
+  const lbPlayerPillEl = document.getElementById("lb-player-pill");
+
+  /* ========================================================================
+     Canlı Küresel Liderlik Tablosu (Nickname + jsonstorage.com + localStorage)
+     ======================================================================== */
+  const LB_ENDPOINT = "https://jsonstorage.com/BygLTJv_d22QQf";
+  const LB_WRITE_KEY = "5tqDknvclJnEv0t57kUP27HUfiV94wjB";
+  const LB_LOCAL_KEY = "savana_felis_lb_v1";
+  const NICK_STORAGE_KEY = "savana_felis_nickname";
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function cleanNickname(raw) {
+    return String(raw || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 18);
+  }
+
+  function lerpAngle(current, target, factor) {
+    const diff = Math.atan2(Math.sin(target - current), Math.cos(target - current));
+    return current + diff * Math.min(1, factor);
+  }
+
+  const leaderboard = {
+    scores: [],
+    filter: "all",
+    isOnline: false,
+    loading: false,
+    nickname: (function () {
+      try {
+        return cleanNickname(localStorage.getItem(NICK_STORAGE_KEY) || "");
+      } catch (_) {
+        return "";
+      }
+    })(),
+
+    setNickname(name) {
+      const cleaned = cleanNickname(name);
+      this.nickname = cleaned;
+      try {
+        if (cleaned) localStorage.setItem(NICK_STORAGE_KEY, cleaned);
+      } catch (_) {}
+      this.updatePlayerPill();
+      this.render();
+      return cleaned;
+    },
+
+    updatePlayerPill() {
+      if (lbPlayerPillEl) {
+        lbPlayerPillEl.textContent = this.nickname ? `Avcı: ${this.nickname}` : "Avcı: Nickname Girilmedi";
+      }
+    },
+
+    setSyncBadge(text, isLocal = false) {
+      if (!lbSyncStatusEl) return;
+      lbSyncStatusEl.textContent = text;
+      lbSyncStatusEl.classList.toggle("is-local", isLocal);
+    },
+
+    loadLocal() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LB_LOCAL_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    },
+
+    saveLocal(list) {
+      try {
+        localStorage.setItem(LB_LOCAL_KEY, JSON.stringify(list.slice(0, 60)));
+      } catch (_) {}
+    },
+
+    mergeScores(listA, listB) {
+      const bestMap = new Map();
+      const all = [].concat(listA || [], listB || []);
+      for (const item of all) {
+        if (!item || typeof item.score !== "number" || item.score <= 0) continue;
+        const nick = cleanNickname(item.nickname);
+        if (nick.length < 2) continue;
+        const hid = String(item.hunterId || "cheetah");
+        const key = `${nick.toLocaleLowerCase("tr-TR")}::${hid}`;
+        const prev = bestMap.get(key);
+        if (!prev || item.score > prev.score) {
+          bestMap.set(key, {
+            nickname: nick,
+            hunterId: hid,
+            hunterName: String(item.hunterName || hid),
+            score: Math.round(item.score),
+            catches: Math.max(0, Math.round(item.catches || 0)),
+            maxCombo: Math.max(1, Math.round(item.maxCombo || 1)),
+            level: Math.max(1, Math.round(item.level || 1)),
+            ts: Number(item.ts || Date.now())
+          });
+        }
+      }
+      return Array.from(bestMap.values())
+        .sort((a, b) => b.score - a.score || b.catches - a.catches || a.ts - b.ts)
+        .slice(0, 60);
+    },
+
+    async fetchRemote() {
+      this.loading = true;
+      this.setSyncBadge("● Senkronize ediliyor...", false);
+      const localList = this.loadLocal();
+      try {
+        const res = await fetch(`${LB_ENDPOINT}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const remoteScores = Array.isArray(data && data.scores) ? data.scores : [];
+        this.scores = this.mergeScores(remoteScores, localList);
+        this.saveLocal(this.scores);
+        this.isOnline = true;
+        this.setSyncBadge("● Canlı Küresel Sıralama", false);
+      } catch (_) {
+        this.scores = this.mergeScores(localList, []);
+        this.isOnline = false;
+        this.setSyncBadge("○ Yerel Skor Tablosu", true);
+      } finally {
+        this.loading = false;
+        this.render();
+      }
+    },
+
+    async submitScore(entry) {
+      if (!entry || entry.score <= 0 || cleanNickname(entry.nickname).length < 2) return;
+      const localMerged = this.mergeScores(this.scores, [entry]);
+      this.scores = localMerged;
+      this.saveLocal(localMerged);
+      this.render();
+
+      try {
+        this.setSyncBadge("● Skor kaydediliyor...", false);
+        let remoteScores = [];
+        try {
+          const getRes = await fetch(`${LB_ENDPOINT}?t=${Date.now()}`, { cache: "no-store" });
+          if (getRes.ok) {
+            const d = await getRes.json();
+            if (Array.isArray(d && d.scores)) remoteScores = d.scores;
+          }
+        } catch (_) {}
+
+        const finalScores = this.mergeScores(remoteScores, localMerged);
+        const putRes = await fetch(LB_ENDPOINT, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Bin-Key": LB_WRITE_KEY
+          },
+          body: JSON.stringify({ scores: finalScores })
+        });
+        if (!putRes.ok) throw new Error(`PUT ${putRes.status}`);
+        this.scores = finalScores;
+        this.saveLocal(finalScores);
+        this.isOnline = true;
+        this.setSyncBadge("● Canlı Küresel Sıralama", false);
+      } catch (_) {
+        this.isOnline = false;
+        this.setSyncBadge("○ Yerel Kaydedildi", true);
+      } finally {
+        this.render();
+      }
+    },
+
+    render() {
+      if (!lbRowsEl) return;
+      this.updatePlayerPill();
+      const filtered = this.scores.filter(
+        (s) => this.filter === "all" || s.hunterId === this.filter
+      );
+
+      if (filtered.length === 0) {
+        lbRowsEl.innerHTML = `
+          <tr>
+            <td colspan="6" class="lb-empty">
+              ${this.loading ? "Skorlar yükleniyor..." : "Henüz kayıtlı skor yok. Nickname girip ilk rekoru sen kır!"}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const myNickLower = this.nickname.toLocaleLowerCase("tr-TR");
+      lbRowsEl.innerHTML = filtered
+        .slice(0, 15)
+        .map((row, idx) => {
+          const rank = idx + 1;
+          const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
+          const topClass = rank <= 3 ? `top-${rank}` : "";
+          const isMe = myNickLower && row.nickname.toLocaleLowerCase("tr-TR") === myNickLower;
+          return `
+            <tr class="${isMe ? "is-me" : ""}">
+              <td><span class="lb-rank-badge ${topClass}">${medal}</span></td>
+              <td class="lb-nick">${escapeHtml(row.nickname)}${isMe ? " (Sen)" : ""}</td>
+              <td>${escapeHtml(row.hunterName)}</td>
+              <td class="lb-score-val">${row.score.toLocaleString("tr-TR")}</td>
+              <td>${row.catches} av • x${row.maxCombo}</td>
+              <td><span class="lb-lvl-pill">LVL ${row.level || 1}</span></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+  };
 
   function findCatImage(id) {
     const found = CATS_DATA.find((c) => c.id === id);
@@ -572,6 +789,12 @@
     phase: "ready",
     health: 100,
     maxHealth: 100,
+    xp: 0,
+    level: 1,
+    levelFlash: 0,
+    hitStop: 0,
+    inWater: false,
+    isCanvasVisible: true,
     damageFlash: 0,
     killerName: "",
     lastDamageTaken: 0,
@@ -987,6 +1210,30 @@
     });
   }
 
+  const LEVEL_XP_CAPS = [0, 90, 210, 380, 600, 99999];
+
+  function effectivePower(hunter) {
+    return Math.round(hunter.power * (1 + (game.level - 1) * 0.14));
+  }
+
+  function effectiveSpeed(hunter) {
+    return hunter.baseSpeed * (1 + (game.level - 1) * 0.065);
+  }
+
+  function gainXp(amount, x, y) {
+    if (game.phase !== "playing" || game.level >= 5) return;
+    game.xp += amount;
+    while (game.level < 5 && game.xp >= LEVEL_XP_CAPS[game.level]) {
+      game.level += 1;
+      game.levelFlash = 0.85;
+      game.health = Math.min(game.maxHealth, game.health + 14);
+      game.screenShake = Math.max(game.screenShake, 6);
+      addParticles(x, y, "#FFD45C", 22, 185);
+      addPopup(x, y - 42, `★ SEVİYE ATLANDI! LVL ${game.level} (+HIZ +GÜÇ +14 CAN)`, "#FFD45C");
+      sfx.playCatch();
+    }
+  }
+
   function completePreyKill(prey, preyIdx, hunter, fromAmbush = false) {
     const ambushBonus = fromAmbush ? 30 : 0;
     const maxComboCap = hunter.mechanic === "combo_dash" ? 5 : 3;
@@ -996,12 +1243,12 @@
 
     game.score += immediatePts;
     game.catches += 1;
+    game.hitStop = 0.032;
     game.caughtBreakdown[prey.name] = (game.caughtBreakdown[prey.name] || 0) + 1;
     game.combo = Math.min(maxComboCap, game.combo + 1);
     game.maxCombo = Math.max(game.maxCombo, game.combo);
     game.comboTimer = hunter.mechanic === "combo_dash" ? 5.4 : 4.4;
 
-    // Taze av yere düşer: Üstünde kalıp beslen (+Can & Bonus) — yoksa düşmanlar kokusunu alıp yer!
     game.carcasses.push({
       x: prey.x,
       y: prey.y,
@@ -1018,9 +1265,10 @@
 
     addPopup(prey.x, prey.y - 16, ambushBonus > 0 ? `PUSU! +${immediatePts}` : `AVLANDI! +${immediatePts}`, "#E0843F");
     if (game.combo >= 3) addPopup(prey.x, prey.y - 36, `KOMBO x${game.combo}!`, "#9CE8B6");
-    addParticles(prey.x, prey.y, prey.color, 16, 165);
+    addParticles(prey.x, prey.y, prey.color, 18, 175);
     spawnDyingEntity(prey, false);
     sfx.playCatch();
+    gainXp(38, prey.x, prey.y);
 
     game.preys.splice(preyIdx, 1);
     game.preys.push(spawnPrey(hunter));
@@ -1111,7 +1359,7 @@
       if (dist <= reach + haz.radius) {
         const angDiff = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - p.angle), Math.cos(Math.atan2(dy, dx) - p.angle)));
         if (angDiff <= 1.15 || dist < hunter.radius + haz.radius + 14) {
-          const dmg = Math.round(hunter.power * 0.95);
+          const dmg = Math.round(effectivePower(hunter) * 0.95);
           haz.hp -= dmg;
           haz.hitFlash = 0.35;
           haz.stunTimer = Math.max(haz.stunTimer, 0.58);
@@ -1122,6 +1370,7 @@
           haz.vx = (dx / dist) * 140;
           haz.vy = (dy / dist) * 140;
           hitEnemyCount += 1;
+          game.hitStop = 0.024;
           game.screenShake = Math.max(game.screenShake, 5);
           addParticles(haz.x, haz.y, "#E0843F", 12, 155);
           addPopup(haz.x, haz.y - 26, `PENÇE! -${dmg} (${haz.name})`, "#E0843F");
@@ -1135,7 +1384,7 @@
       if (prey.flying && p.jumpHeight < 12) continue;
       const d = Math.hypot(prey.x - p.x, prey.y - p.y);
       if (d <= reach + prey.radius) {
-        prey.hp -= hunter.power * 0.8;
+        prey.hp -= effectivePower(hunter) * 0.85;
         prey.stunTimer = Math.max(prey.stunTimer, 0.55);
         addParticles(prey.x, prey.y, prey.color, 6, 105);
         if (prey.hp <= 0) {
@@ -1228,6 +1477,11 @@
     const hunter = currentHunter();
     game.maxHealth = hunter.maxHp;
     game.health = hunter.maxHp;
+    game.xp = 0;
+    game.level = 1;
+    game.levelFlash = 0;
+    game.hitStop = 0;
+    game.inWater = false;
     game.damageFlash = 0;
     game.killerName = "";
     game.lastDamageTaken = 0;
@@ -1286,7 +1540,29 @@
     updateHud();
   }
 
-  function startRound() {
+  function validateOverlayNickname() {
+    const input = document.getElementById("overlay-nick-input");
+    const errEl = document.getElementById("overlay-nick-error");
+    if (input) {
+      const cleaned = cleanNickname(input.value);
+      if (cleaned.length < 2) {
+        input.classList.add("is-invalid");
+        if (errEl) errEl.textContent = "Başlamak için en az 2 karakterlik bir nickname gir!";
+        input.focus();
+        return false;
+      }
+      input.classList.remove("is-invalid");
+      if (errEl) errEl.textContent = "";
+      leaderboard.setNickname(cleaned);
+      return true;
+    }
+    if (leaderboard.nickname.length >= 2) return true;
+    showReadyOverlay("Başlamak için önce bir nickname gir!");
+    return false;
+  }
+
+  function startRound(skipNickCheck = false) {
+    if (!skipNickCheck && !validateOverlayNickname()) return;
     sfx.preload();
     if (document.activeElement && typeof document.activeElement.blur === "function") {
       document.activeElement.blur();
@@ -1299,9 +1575,50 @@
     addPopup(
       W * 0.5,
       78,
-      `TUR #${game.roundNumber}: ${game.hazards.map((h) => h.name).join(" • ")}`,
+      `${leaderboard.nickname} • TUR #${game.roundNumber}: ${game.hazards.map((h) => h.name).join(" • ")}`,
       "#E0843F"
     );
+  }
+
+  function buildNicknameBoxHtml(errorMsg = "") {
+    const val = escapeHtml(leaderboard.nickname);
+    return `
+      <div class="overlay-nick-box">
+        <label for="overlay-nick-input">Avcı Nickname (Liderlik Tablosu İçin)</label>
+        <div class="overlay-nick-row">
+          <input
+            type="text"
+            id="overlay-nick-input"
+            class="overlay-nick-input ${errorMsg ? "is-invalid" : ""}"
+            maxlength="18"
+            autocomplete="nickname"
+            placeholder="Örn: Selim, Cagan, SavanKrali..."
+            value="${val}"
+          />
+        </div>
+        <p class="overlay-nick-error" id="overlay-nick-error">${escapeHtml(errorMsg)}</p>
+      </div>
+    `;
+  }
+
+  function bindOverlayNicknameEvents(playBtn) {
+    const nickInput = document.getElementById("overlay-nick-input");
+    const errEl = document.getElementById("overlay-nick-error");
+    if (nickInput) {
+      nickInput.addEventListener("input", () => {
+        nickInput.classList.remove("is-invalid");
+        if (errEl) errEl.textContent = "";
+      });
+      nickInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          startRound(false);
+        }
+      });
+    }
+    if (playBtn) {
+      playBtn.addEventListener("click", () => startRound(false));
+    }
   }
 
   function endRound(reason = "timeout") {
@@ -1313,19 +1630,32 @@
     const survivedSec = Math.round(ROUND_SECONDS - game.timeLeft);
     highScorePillEl.textContent = `${hunter.name} Rekoru: ${best}`;
 
+    if (game.score > 0 && leaderboard.nickname.length >= 2) {
+      leaderboard.submitScore({
+        nickname: leaderboard.nickname,
+        hunterId: hunter.id,
+        hunterName: hunter.name,
+        score: game.score,
+        catches: game.catches,
+        maxCombo: game.maxCombo,
+        level: game.level,
+        ts: Date.now()
+      });
+    }
+
     const breakdownEntries = Object.entries(game.caughtBreakdown)
       .map(([name, count]) => `${count}× ${name}`)
       .join(" • ");
 
     overlayCardEl.innerHTML = `
       <p class="overlay-kicker" style="color:${isDead ? "#FF6257" : "#E0843F"}">
-        ${isDead ? "✖ AVCI HAYATTA KALAMADI" : isNewRecord ? "★ YENİ REKOR!" : "AV TURU TAMAMLANDI"} • ${hunter.name.toUpperCase()}
+        ${isDead ? "✖ AVCI HAYATTA KALAMADI" : isNewRecord ? "★ YENİ REKOR!" : "AV TURU TAMAMLANDI"} • ${escapeHtml(leaderboard.nickname)} (${hunter.name.toUpperCase()})
       </p>
-      <h3>${isDead ? `${game.killerName}` : `${game.score} Puan`}</h3>
+      <h3>${isDead ? `${game.killerName}` : `${game.score} Puan • LVL ${game.level}`}</h3>
       <p>
         ${
           isDead
-            ? `Hayatta kalma: <strong>${survivedSec} sn</strong> • Skor: <strong>${game.score}</strong> • Ekosistem çatışması ölümü: <strong>${game.ecosystemKills}</strong>. ${breakdownEntries || ""}`
+            ? `Hayatta kalma: <strong>${survivedSec} sn</strong> • Skor: <strong>${game.score}</strong> • Seviye: <strong>LVL ${game.level}</strong>. ${breakdownEntries || ""}`
             : `${breakdownEntries || "Bu turda av yakalanmadı."} • Ekosistem içi çatışmalar: <strong>${game.ecosystemKills}</strong>`
         }
       </p>
@@ -1345,8 +1675,10 @@
         </div>
       </div>
 
+      ${buildNicknameBoxHtml("")}
+
       <div class="overlay-fact">
-        <strong>Bu Turun Düşmanları &amp; Hasarları:</strong> ${game.roundEnemyNames.join(" • ")}<br />
+        <strong>Skor Tablosu:</strong> ${game.score > 0 ? `${escapeHtml(leaderboard.nickname)} — ${game.score} puan küresel sıralamaya kaydedildi!` : "Skor kazanmak için av yakala!"}<br />
         <strong>Doğa Notu:</strong> ${hunter.realFact}
       </div>
 
@@ -1357,14 +1689,14 @@
     `;
 
     overlayEl.hidden = false;
-    document.getElementById("overlay-play-btn").addEventListener("click", startRound);
+    bindOverlayNicknameEvents(document.getElementById("overlay-play-btn"));
     document.getElementById("overlay-next-hunter-btn").addEventListener("click", () => {
       const idx = HUNTERS.findIndex((h) => h.id === game.hunterId);
       selectHunter(HUNTERS[(idx + 1) % HUNTERS.length].id);
     });
   }
 
-  function showReadyOverlay() {
+  function showReadyOverlay(nickError = "") {
     const hunter = currentHunter();
     const best = getHighScore(hunter.id);
     highScorePillEl.textContent = `${hunter.name} Rekoru: ${best}`;
@@ -1374,9 +1706,11 @@
       <h3>${hunter.name} — Canlı Ekosistem Avı</h3>
       <p>${hunter.skillDesc}</p>
 
+      ${buildNicknameBoxHtml(nickError)}
+
       <div class="overlay-fact">
-        <strong>Hedef Avlar (Farklı Can &amp; Ölme Süresi):</strong> ${hunter.preySummary}<br />
-        <strong>Bu Turun Düşmanları &amp; Hasarları:</strong> ${game.roundEnemyNames.join(" • ")}
+        <strong>Webplay Özellikleri:</strong> Yeşil halkalı avları yakala, su birikintisinde enerjini 2× hızlı doldur, çalı gölgesinde gizlen ve XP toplayıp <strong>LVL 5</strong>'e kadar güçlen!<br />
+        <strong>Bu Turun Düşmanları:</strong> ${game.roundEnemyNames.join(" • ")}
       </div>
 
       <div class="overlay-actions">
@@ -1385,7 +1719,11 @@
     `;
 
     overlayEl.hidden = false;
-    document.getElementById("overlay-play-btn").addEventListener("click", startRound);
+    bindOverlayNicknameEvents(document.getElementById("overlay-play-btn"));
+    if (nickError) {
+      const ni = document.getElementById("overlay-nick-input");
+      if (ni) ni.focus();
+    }
   }
 
   function selectHunter(hunterId) {
@@ -1489,6 +1827,11 @@
 
     if (game.phase !== "playing" || isModalOpen()) return;
 
+    if (game.hitStop > 0) {
+      game.hitStop = Math.max(0, game.hitStop - dt);
+      return;
+    }
+
     const hunter = currentHunter();
     const p = game.player;
 
@@ -1504,6 +1847,7 @@
       if (game.comboTimer <= 0) game.combo = 1;
     }
     if (game.damageFlash > 0) game.damageFlash = Math.max(0, game.damageFlash - dt * 1.6);
+    if (game.levelFlash > 0) game.levelFlash = Math.max(0, game.levelFlash - dt * 1.4);
     if (game.screenShake > 0) game.screenShake = Math.max(0, game.screenShake - dt * 24);
     if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
     if (p.dashCooldown > 0) p.dashCooldown = Math.max(0, p.dashCooldown - dt);
@@ -1513,6 +1857,12 @@
     if (p.roarWaveTimer > 0) p.roarWaveTimer = Math.max(0, p.roarWaveTimer - dt);
 
     p.inCover = game.coverZones.some((cz) => Math.hypot(p.x - cz.x, p.y - cz.y) < cz.r * 0.9);
+    game.inWater = game.pools.some((pl) => {
+      const dx = (p.x - pl.x) / (pl.rx + 12);
+      const dy = (p.y - pl.y) / (pl.ry + 12);
+      return dx * dx + dy * dy <= 1;
+    });
+    const waterRegenMult = game.inWater ? 2.1 : 1.0;
 
     let moveX = 0;
     let moveY = 0;
@@ -1535,7 +1885,7 @@
       moveY /= len;
     }
 
-    let speed = hunter.baseSpeed;
+    let speed = effectiveSpeed(hunter);
     p.stealthed = false;
 
     if (hunter.mechanic === "sprint") {
@@ -1544,7 +1894,7 @@
 
       if (p.overheated) {
         p.overheatTimer -= dt;
-        p.energy = Math.min(100, p.energy + dt * 32);
+        p.energy = Math.min(100, p.energy + dt * 32 * waterRegenMult);
         speed *= 0.74;
         if (p.overheatTimer <= 0) p.overheated = false;
       } else if (wantsSprint && (moveX !== 0 || moveY !== 0)) {
@@ -1557,10 +1907,10 @@
           addPopup(p.x, p.y - 24, "Aşırı Isındı! Soğuyor...", "#FF8B73");
         }
       } else {
-        p.energy = Math.min(100, p.energy + dt * 25);
+        p.energy = Math.min(100, p.energy + dt * 25 * waterRegenMult);
       }
     } else {
-      p.energy = Math.min(100, p.energy + dt * (hunter.mechanic === "combo_dash" ? 32 : 24));
+      p.energy = Math.min(100, p.energy + dt * (hunter.mechanic === "combo_dash" ? 32 : 24) * waterRegenMult);
       if (hunter.mechanic === "ambush" && p.dashTimer <= 0) {
         const holdingSlow = game.keys.ShiftLeft || game.keys.ShiftRight;
         if (holdingSlow || p.inCover || (moveX === 0 && moveY === 0)) {
@@ -1568,6 +1918,10 @@
           if (holdingSlow) speed *= 0.58;
         }
       }
+    }
+
+    if (game.inWater && Math.random() < 0.22) {
+      addParticles(p.x, p.y, "#7CE0F4", 1, 36);
     }
 
     if (p.dashTimer > 0 && hunter.mechanic !== "sprint") {
@@ -1586,7 +1940,9 @@
       p.jumpHeight = 0;
       p.vx = moveX * speed;
       p.vy = moveY * speed;
-      if (moveX !== 0 || moveY !== 0) p.angle = Math.atan2(moveY, moveX);
+      if (moveX !== 0 || moveY !== 0) {
+        p.angle = lerpAngle(p.angle, Math.atan2(moveY, moveX), dt * 16);
+      }
     }
 
     p.x = Math.max(24, Math.min(W - 24, p.x + p.vx * dt));
@@ -1689,7 +2045,7 @@
 
         if (p.dashTimer > 0 && prey.stunTimer <= 0) {
           prey.stunTimer = 0.75;
-          prey.hp -= hunter.power * (hunter.mechanic === "ambush" ? 0.85 : 0.55);
+          prey.hp -= effectivePower(hunter) * (hunter.mechanic === "ambush" ? 0.85 : 0.55);
           addParticles(prey.x, prey.y, "#E0843F", 7, 110);
           sfx.playBite();
         }
@@ -1697,7 +2053,7 @@
         prey.grappling = true;
         prey.vx *= 0.34;
         prey.vy *= 0.34;
-        prey.hp -= hunter.power * (p.dashTimer > 0 ? 1.5 : 1.0) * dt;
+        prey.hp -= effectivePower(hunter) * (p.dashTimer > 0 ? 1.5 : 1.0) * dt;
 
         prey.biteTick -= dt;
         if (prey.biteTick <= 0) {
@@ -1731,6 +2087,7 @@
           game.score += c.bonusPoints;
           addPopup(c.x, c.y - 18, heal > 0 ? `BESLENDİN! +${c.bonusPoints} • +${heal} CAN` : `AV KORUNDU! +${c.bonusPoints}`, "#9CE8B6");
           sfx.playCatch();
+          gainXp(26, c.x, c.y);
           game.carcasses.splice(ci, 1);
           continue;
         }
@@ -1991,10 +2348,11 @@
       if (eagleStrikes && !jumpedOverGround && distPlayer < hunter.radius + haz.radius - 3) {
         // Oyuncu atılım (Space) halindeyse düşmana güçlü darbe vurur ve geri iter!
         if (p.dashTimer > 0 && haz.hitFlash <= 0) {
-          const counterDmg = Math.round(hunter.power * 1.15);
+          const counterDmg = Math.round(effectivePower(hunter) * 1.15);
           haz.hp -= counterDmg;
           haz.hitFlash = 0.38;
           haz.stunTimer = 0.45;
+          game.hitStop = 0.025;
           const kAng = Math.atan2(haz.y - p.y, haz.x - p.x);
           haz.x = Math.max(34, Math.min(W - 34, haz.x + Math.cos(kAng) * 42));
           haz.y = Math.max(34, Math.min(H - 34, haz.y + Math.sin(kAng) * 42));
@@ -2019,6 +2377,7 @@
         addParticles(h.x, h.y, "#FF6257", 18, 160);
         spawnDyingEntity(h, true);
         sfx.playAggro(h.kind);
+        gainXp(70, h.x, h.y);
         game.hazards.splice(idx, 1);
 
         // Yerine taze bir farklı düşman spawn et
@@ -2193,6 +2552,21 @@
   function drawPrey(prey) {
     ctx.save();
     ctx.translate(prey.x, prey.y);
+
+    // Webplay Av Halkası (Mope.io tarzı: Yakın/vurulabilir avlar parlak zümrüt yeşil parlar!)
+    const distToP = Math.hypot(prey.x - game.player.x, prey.y - game.player.y);
+    const inStrikeZone = distToP < currentHunter().radius + prey.radius + 64;
+    if (!prey.venomous) {
+      ctx.strokeStyle = prey.grappling
+        ? "rgba(255, 198, 92, 0.9)"
+        : inStrikeZone
+          ? "rgba(92, 245, 155, 0.72)"
+          : "rgba(92, 245, 155, 0.28)";
+      ctx.lineWidth = inStrikeZone || prey.grappling ? 2.2 : 1.3;
+      ctx.beginPath();
+      ctx.arc(0, 0, prey.radius + 6 + (inStrikeZone ? Math.sin(game.elapsed * 8) * 1.5 : 0), 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     if (prey.hiddenSonar) {
       const r = 14 + ((prey.sonarPhase * 22) % 34);
@@ -2792,11 +3166,32 @@
     ctx.fill();
 
     ctx.translate(0, -p.jumpHeight);
-    const scale = 1 + p.jumpHeight * 0.0065;
-    ctx.scale(scale, scale);
+    const movingSpd = Math.hypot(p.vx, p.vy);
+    const stretch = p.dashTimer > 0 ? 1.14 : 1 + Math.min(0.06, movingSpd / 4500) * Math.sin(p.stridePhase * 2);
+    const squash = 1 / Math.sqrt(stretch);
+    const scale = 1 + p.jumpHeight * 0.0065 + (game.level - 1) * 0.035;
+    ctx.scale(scale * stretch, scale * squash);
 
     if (p.invulnTimer > 0 && Math.floor(game.elapsed * 16) % 2 === 0) ctx.globalAlpha = 0.42;
-    else if (p.stealthed || p.inCover) ctx.globalAlpha = 0.74;
+    else if (p.stealthed || p.inCover) ctx.globalAlpha = 0.76;
+
+    // Su birikintisi hızlı enerji halkası
+    if (game.inWater) {
+      ctx.strokeStyle = "rgba(116, 224, 248, 0.72)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 9 + Math.sin(game.elapsed * 9) * 2.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Seviye atlama altın enerji dalgası
+    if (game.levelFlash > 0.02) {
+      ctx.strokeStyle = `rgba(255, 212, 92, ${game.levelFlash.toFixed(2)})`;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 10 + (1 - game.levelFlash) * 58, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     if (p.stealthed) {
       ctx.strokeStyle = "rgba(224, 132, 63, 0.6)";
@@ -2858,6 +3253,9 @@
     ctx.bezierCurveTo(r * 0.15, r * waist, r * 0.72, r * 0.68, r * 0.85, 0);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = "rgba(14, 10, 6, 0.72)";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
 
     if (hunter.id === "leopard") {
       for (const [rx, ry] of [[-8, -5], [-1, 5], [4, -5], [-11, 3], [7, 4], [-3, -2]]) {
@@ -2919,20 +3317,153 @@
 
     ctx.restore();
 
-    // Oyuncu üstü mini can barı
+    // Oyuncu üstü mini can barı + Webplay Nickname & LVL etiketi
     if (game.health < game.maxHealth && game.phase === "playing") {
       const bw = 46;
       const bx = p.x - bw / 2;
       const by = p.y - r - 18;
       ctx.fillStyle = "rgba(0,0,0,0.78)";
       ctx.fillRect(bx - 1, by - 1, bw + 2, 6);
-      ctx.fillStyle = game.health / game.maxHealth <= 0.35 ? "#D9352B" : "#E59B1A";
+      ctx.fillStyle = game.health / game.maxHealth <= 0.35 ? "#D9352B" : "#5BF59B";
       ctx.fillRect(bx, by, (bw * game.health) / game.maxHealth, 4);
     }
 
-    if (p.stealthed) {
-      drawEntityTag(p.x, p.y - r - 22, "GİZLİ PUSU", "#E0843F");
+    if (game.phase === "playing") {
+      const statusLabel = p.stealthed
+        ? "GİZLENDİN"
+        : game.inWater
+          ? "SU ENERJİSİ ×2"
+          : `${leaderboard.nickname || hunter.name} • LVL ${game.level}`;
+      drawEntityTag(
+        p.x,
+        p.y - r - (game.health < game.maxHealth ? 24 : 15),
+        statusLabel,
+        p.stealthed ? "#FFD45C" : game.inWater ? "#8CE8FF" : "#FAF7F0"
+      );
     }
+  }
+
+  // Webplay Yarı-Şeffaf Saklanma Çalıları / Akasya Gölgelikleri (Mope.io tarzı!)
+  function drawCoverCanopies(hunter) {
+    const b = hunter.biome;
+    const baseFill =
+      b === "wetland"
+        ? [34, 88, 56]
+        : b === "desert"
+          ? [132, 102, 58]
+          : b === "karoo"
+            ? [44, 52, 46]
+            : [48, 86, 44];
+    for (const cz of game.coverZones) {
+      const playerInside = Math.hypot(game.player.x - cz.x, game.player.y - cz.y) < cz.r * 0.95;
+      ctx.save();
+      ctx.globalAlpha = playerInside ? 0.34 : 0.66;
+      ctx.fillStyle = `rgb(${baseFill[0]}, ${baseFill[1]}, ${baseFill[2]})`;
+      ctx.strokeStyle = "rgba(12, 18, 10, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cz.x, cz.y, cz.r * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Yaprak kümeleri
+      ctx.fillStyle = `rgb(${baseFill[0] + 18}, ${baseFill[1] + 24}, ${baseFill[2] + 10})`;
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + 0.4;
+        const lx = cz.x + Math.cos(a) * cz.r * 0.4;
+        const ly = cz.y + Math.sin(a) * cz.r * 0.4;
+        ctx.beginPath();
+        ctx.arc(lx, ly, cz.r * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // Webplay Üst XP/Seviye Çubuğu + Sağ Alt Taktik Mini-Harita!
+  function drawWebplayHudAndMinimap() {
+    if (game.phase !== "playing") return;
+
+    // 1. Üst Orta XP & Seviye Çubuğu
+    const barW = 240;
+    const barH = 14;
+    const bx = W / 2 - barW / 2;
+    const by = 12;
+    const prevCap = LEVEL_XP_CAPS[game.level - 1] || 0;
+    const nextCap = LEVEL_XP_CAPS[game.level] || prevCap + 100;
+    const xpPct = game.level >= 5 ? 1 : Math.max(0, Math.min(1, (game.xp - prevCap) / Math.max(1, nextCap - prevCap)));
+
+    ctx.save();
+    ctx.fillStyle = "rgba(12, 10, 8, 0.78)";
+    ctx.fillRect(bx - 4, by - 3, barW + 8, barH + 6);
+    ctx.strokeStyle = "rgba(224, 132, 63, 0.5)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx - 4, by - 3, barW + 8, barH + 6);
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+    ctx.fillRect(bx, by, barW, barH);
+    ctx.fillStyle = game.level >= 5 ? "#FFD45C" : "#5BF59B";
+    ctx.fillRect(bx, by, barW * xpPct, barH);
+
+    ctx.fillStyle = "#FAF7F0";
+    ctx.font = "800 10px 'Source Sans 3', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      game.level >= 5 ? `★ ALFA YIRTICI • LVL 5 (MAX)` : `AVCI LVL ${game.level} • XP ${Math.round(xpPct * 100)}%`,
+      W / 2,
+      by + barH / 2 + 0.5
+    );
+
+    // 2. Sağ Alt Webplay Taktik Mini-Harita (136 × 76)
+    const mw = 136;
+    const mh = 76;
+    const mx = W - mw - 14;
+    const my = H - mh - 14;
+    ctx.fillStyle = "rgba(10, 9, 8, 0.76)";
+    ctx.fillRect(mx, my, mw, mh);
+    ctx.strokeStyle = "rgba(250, 247, 240, 0.28)";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(mx, my, mw, mh);
+
+    // Su birikintileri (mavi)
+    ctx.fillStyle = "rgba(86, 198, 224, 0.45)";
+    for (const pl of game.pools) {
+      ctx.beginPath();
+      ctx.ellipse(mx + (pl.x / W) * mw, my + (pl.y / H) * mh, (pl.rx / W) * mw, (pl.ry / H) * mh, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Avlar (yeşil noktalar)
+    ctx.fillStyle = "#5BF59B";
+    for (const pr of game.preys) {
+      ctx.fillRect(mx + (pr.x / W) * mw - 1.5, my + (pr.y / H) * mh - 1.5, 3, 3);
+    }
+    // Taze avlar (altın)
+    ctx.fillStyle = "#FFD45C";
+    for (const c of game.carcasses) {
+      ctx.beginPath();
+      ctx.arc(mx + (c.x / W) * mw, my + (c.y / H) * mh, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Düşmanlar (kırmızı noktalar)
+    ctx.fillStyle = "#FF584D";
+    for (const haz of game.hazards) {
+      ctx.beginPath();
+      ctx.arc(mx + (haz.x / W) * mw, my + (haz.y / H) * mh, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Oyuncu (parlak beyaz-turuncu)
+    const px = mx + (game.player.x / W) * mw;
+    const py = my + (game.player.y / H) * mh;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#E0843F";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.restore();
   }
 
   function drawCarcasses() {
@@ -3031,6 +3562,7 @@
     for (const haz of game.hazards) if (!haz.flyingHazard) drawEnemy(haz);
     drawPlayerCat(hunter);
     drawCombatEffects();
+    drawCoverCanopies(hunter);
     for (const haz of game.hazards) if (haz.flyingHazard) drawEnemy(haz);
 
     for (const m of game.ambientMotes) {
@@ -3084,13 +3616,17 @@
     ctx.globalAlpha = 1;
 
     ctx.restore();
+    drawWebplayHudAndMinimap();
   }
 
   function loop(now) {
     const dt = Math.min(0.05, (now - (game.lastFrame || now)) / 1000);
     game.lastFrame = now;
-    update(dt);
-    render();
+    // Modal açıkken veya oyun ekran dışındayken GPU'yu yorma (Atomik Zoom 60 FPS aksın!)
+    if (!isModalOpen() && (game.isCanvasVisible || game.phase === "playing")) {
+      update(dt);
+      render();
+    }
     requestAnimationFrame(loop);
   }
 
@@ -3109,7 +3645,23 @@
       selectHunter(btn.dataset.hunterId);
     });
 
-    restartBtn.addEventListener("click", () => startRound());
+    restartBtn.addEventListener("click", () => startRound(false));
+
+    if (lbFilterBarEl) {
+      lbFilterBarEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-lb-filter]");
+        if (!btn) return;
+        leaderboard.filter = btn.dataset.lbFilter;
+        lbFilterBarEl.querySelectorAll("[data-lb-filter]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.lbFilter === leaderboard.filter);
+        });
+        leaderboard.render();
+      });
+    }
+
+    if (lbRefreshBtn) {
+      lbRefreshBtn.addEventListener("click", () => leaderboard.fetchRemote());
+    }
 
     if (clawBtn) clawBtn.addEventListener("click", () => triggerClawStrike());
     if (roarBtn) roarBtn.addEventListener("click", () => triggerThreatRoar());
@@ -3181,14 +3733,26 @@
   }
 
   function configureCanvasDpr() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  if ("IntersectionObserver" in window) {
+    const visObs = new IntersectionObserver(
+      (entries) => {
+        game.isCanvasVisible = Boolean(entries[0] && entries[0].isIntersecting);
+      },
+      { threshold: 0.02 }
+    );
+    visObs.observe(canvas);
   }
 
   configureCanvasDpr();
   initInputs();
   selectHunter("cheetah");
+  leaderboard.render();
+  leaderboard.fetchRemote();
   requestAnimationFrame(loop);
 })();
