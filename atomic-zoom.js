@@ -228,6 +228,7 @@
     pinchDist: 0,
     time: 0,
     lastFrame: 0,
+    rafId: null,
     lastSyncedStage: -1,
     lastSyncedCat: "",
     lastSyncedMag: "",
@@ -845,6 +846,7 @@
     ctx.font = "500 11px 'Source Sans 3', sans-serif";
     ctx.fillText("6 Proton (p⁺) • 6 Nötron (n⁰) • 6 Elektron (e⁻)", W - 242, H - 25);
     ctx.restore();
+    ctx.restore();
   }
 
   function drawOpticsAndScaleBar(lvl) {
@@ -972,6 +974,10 @@
   }
 
   function loop(now) {
+    if (!state.open) {
+      state.rafId = null;
+      return;
+    }
     const dt = Math.min(0.05, (now - (state.lastFrame || now)) / 1000);
     state.lastFrame = now;
     state.time += dt;
@@ -1015,7 +1021,7 @@
       renderFrame();
     }
 
-    requestAnimationFrame(loop);
+    state.rafId = requestAnimationFrame(loop);
   }
 
   /* ========================================================================
@@ -1039,6 +1045,7 @@
     state.autoDiving = false;
     state.holdDir = 0;
     state.open = true;
+    state.lastFrame = performance.now();
     preloadScientificLayerImages(getCat());
 
     const catModal = document.getElementById("cat-modal");
@@ -1050,6 +1057,12 @@
     document.body.style.overflow = "hidden";
     syncZoomUI(true);
     renderFrame();
+    if (!state.rafId) {
+      state.rafId = requestAnimationFrame(loop);
+    }
+    if (closeBtn && typeof closeBtn.focus === "function") {
+      closeBtn.focus({ preventScroll: true });
+    }
   }
 
   function closeAtomicZoom() {
@@ -1057,6 +1070,10 @@
     state.autoDiving = false;
     state.holdDir = 0;
     state.dragMode = null;
+    if (state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
     zoomModal.hidden = true;
     document.body.style.overflow = "";
   }
@@ -1340,27 +1357,37 @@
       if (e.target === zoomModal) closeAtomicZoom();
     });
 
-    document.addEventListener("keydown", (e) => {
-      if (!state.open) return;
-      if (e.key === "Escape") closeAtomicZoom();
-      if (e.key === "+" || e.key === "=" || e.key === "ArrowRight" || e.key === "ArrowUp") {
-        e.preventDefault();
-        state.autoDiving = false;
-        if (state.layerLocked) state.targetFreeScale = clamp(state.targetFreeScale * 1.25, 1, 8);
-        else state.targetLevel = clamp(state.targetLevel + 7, 0, 100);
-      }
-      if (e.key === "-" || e.key === "ArrowLeft" || e.key === "ArrowDown") {
-        e.preventDefault();
-        state.autoDiving = false;
-        if (state.layerLocked) state.targetFreeScale = clamp(state.targetFreeScale / 1.25, 1, 8);
-        else state.targetLevel = clamp(state.targetLevel - 7, 0, 100);
-      }
-      if (e.key.toLowerCase() === "l") {
-        state.layerLocked = !state.layerLocked;
-        if (!state.layerLocked) state.targetFreeScale = 1;
-        syncZoomUI(true);
-      }
-    });
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (!state.open) return;
+        if (e.key === "Escape" || e.code === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          closeAtomicZoom();
+          return;
+        }
+        if (e.target && e.target.tagName === "SELECT") return;
+        if (e.key === "+" || e.key === "=" || e.key === "ArrowRight" || e.key === "ArrowUp") {
+          e.preventDefault();
+          state.autoDiving = false;
+          if (state.layerLocked) state.targetFreeScale = clamp(state.targetFreeScale * 1.25, 1, 8);
+          else state.targetLevel = clamp(state.targetLevel + 7, 0, 100);
+        }
+        if (e.key === "-" || e.key === "ArrowLeft" || e.key === "ArrowDown") {
+          e.preventDefault();
+          state.autoDiving = false;
+          if (state.layerLocked) state.targetFreeScale = clamp(state.targetFreeScale / 1.25, 1, 8);
+          else state.targetLevel = clamp(state.targetLevel - 7, 0, 100);
+        }
+        if (e.key.toLowerCase() === "l") {
+          state.layerLocked = !state.layerLocked;
+          if (!state.layerLocked) state.targetFreeScale = 1;
+          syncZoomUI(true);
+        }
+      },
+      true
+    );
 
     const navBtn = document.getElementById("nav-atomic-zoom-btn");
     const heroBtn = document.getElementById("hero-atomic-zoom-btn");
@@ -1379,5 +1406,4 @@
 
   configureDpr();
   initControls();
-  requestAnimationFrame(loop);
 })();

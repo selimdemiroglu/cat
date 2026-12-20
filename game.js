@@ -422,15 +422,18 @@
 
   const sfx = {
     muted: false,
+    preloaded: false,
     ctx: null,
     noiseBuffer: null,
     audioPool: Object.create(null),
     lastClipAt: Object.create(null),
 
     preload() {
+      if (this.preloaded) return;
+      this.preloaded = true;
       for (const [key, url] of Object.entries(REAL_SOUNDS)) {
         const a = new Audio();
-        a.preload = "auto";
+        a.preload = "metadata";
         a.src = url;
         this.audioPool[key] = a;
       }
@@ -984,6 +987,45 @@
     });
   }
 
+  function completePreyKill(prey, preyIdx, hunter, fromAmbush = false) {
+    const ambushBonus = fromAmbush ? 30 : 0;
+    const maxComboCap = hunter.mechanic === "combo_dash" ? 5 : 3;
+    const totalEarned = (prey.points + ambushBonus) * game.combo;
+    const immediatePts = Math.round(totalEarned * 0.6);
+    const carcassBonus = Math.max(40, totalEarned - immediatePts);
+
+    game.score += immediatePts;
+    game.catches += 1;
+    game.caughtBreakdown[prey.name] = (game.caughtBreakdown[prey.name] || 0) + 1;
+    game.combo = Math.min(maxComboCap, game.combo + 1);
+    game.maxCombo = Math.max(game.maxCombo, game.combo);
+    game.comboTimer = hunter.mechanic === "combo_dash" ? 5.4 : 4.4;
+
+    // Taze av yere düşer: Üstünde kalıp beslen (+Can & Bonus) — yoksa düşmanlar kokusunu alıp yer!
+    game.carcasses.push({
+      x: prey.x,
+      y: prey.y,
+      name: prey.name,
+      color: prey.color,
+      radius: Math.max(12, prey.radius),
+      meat: 100,
+      maxMeat: 100,
+      bonusPoints: carcassBonus,
+      eatenByEnemy: null,
+      life: 16
+    });
+    if (game.carcasses.length > 5) game.carcasses.shift();
+
+    addPopup(prey.x, prey.y - 16, ambushBonus > 0 ? `PUSU! +${immediatePts}` : `AVLANDI! +${immediatePts}`, "#E0843F");
+    if (game.combo >= 3) addPopup(prey.x, prey.y - 36, `KOMBO x${game.combo}!`, "#9CE8B6");
+    addParticles(prey.x, prey.y, prey.color, 16, 165);
+    spawnDyingEntity(prey, false);
+    sfx.playCatch();
+
+    game.preys.splice(preyIdx, 1);
+    game.preys.push(spawnPrey(hunter));
+  }
+
   /* ========================================================================
      Türe Özgü Özel Yetenek
      ======================================================================== */
@@ -1088,13 +1130,17 @@
     }
 
     // Yakındaki avlara da pençe darbesi işler
-    for (const prey of game.preys) {
+    for (let i = game.preys.length - 1; i >= 0; i--) {
+      const prey = game.preys[i];
       if (prey.flying && p.jumpHeight < 12) continue;
       const d = Math.hypot(prey.x - p.x, prey.y - p.y);
       if (d <= reach + prey.radius) {
         prey.hp -= hunter.power * 0.8;
         prey.stunTimer = Math.max(prey.stunTimer, 0.55);
         addParticles(prey.x, prey.y, prey.color, 6, 105);
+        if (prey.hp <= 0) {
+          completePreyKill(prey, i, hunter, false);
+        }
       }
     }
 
@@ -1241,6 +1287,7 @@
   }
 
   function startRound() {
+    sfx.preload();
     if (document.activeElement && typeof document.activeElement.blur === "function") {
       document.activeElement.blur();
     }
@@ -1423,6 +1470,12 @@
   /* ========================================================================
      Canlı Ekosistem Fizik & Hayvanlar Arası Saldırı Motoru (60 FPS)
      ======================================================================== */
+  function isModalOpen() {
+    const catM = document.getElementById("cat-modal");
+    const zoomM = document.getElementById("zoom-modal");
+    return Boolean((catM && !catM.hidden) || (zoomM && !zoomM.hidden));
+  }
+
   function update(dt) {
     game.elapsed += dt;
 
@@ -1434,7 +1487,7 @@
       if (m.y > H + 8) m.y = -8;
     }
 
-    if (game.phase !== "playing") return;
+    if (game.phase !== "playing" || isModalOpen()) return;
 
     const hunter = currentHunter();
     const p = game.player;
@@ -1654,42 +1707,7 @@
         }
 
         if (prey.hp <= 0) {
-          const ambushBonus = hunter.mechanic === "ambush" && p.dashTimer > 0 ? 30 : 0;
-          const maxComboCap = hunter.mechanic === "combo_dash" ? 5 : 3;
-          const totalEarned = (prey.points + ambushBonus) * game.combo;
-          const immediatePts = Math.round(totalEarned * 0.6);
-          const carcassBonus = Math.max(40, totalEarned - immediatePts);
-
-          game.score += immediatePts;
-          game.catches += 1;
-          game.caughtBreakdown[prey.name] = (game.caughtBreakdown[prey.name] || 0) + 1;
-          game.combo = Math.min(maxComboCap, game.combo + 1);
-          game.maxCombo = Math.max(game.maxCombo, game.combo);
-          game.comboTimer = hunter.mechanic === "combo_dash" ? 5.4 : 4.4;
-
-          // Taze av yere düşer: Üstünde kalıp beslen (+Can & Bonus) — yoksa düşmanlar kokusunu alıp yer!
-          game.carcasses.push({
-            x: prey.x,
-            y: prey.y,
-            name: prey.name,
-            color: prey.color,
-            radius: Math.max(12, prey.radius),
-            meat: 100,
-            maxMeat: 100,
-            bonusPoints: carcassBonus,
-            eatenByEnemy: null,
-            life: 16
-          });
-          if (game.carcasses.length > 5) game.carcasses.shift();
-
-          addPopup(prey.x, prey.y - 16, ambushBonus > 0 ? `PUSU! +${immediatePts}` : `AVLANDI! +${immediatePts}`, "#E0843F");
-          if (game.combo >= 3) addPopup(prey.x, prey.y - 36, `KOMBO x${game.combo}!`, "#9CE8B6");
-          addParticles(prey.x, prey.y, prey.color, 16, 165);
-          spawnDyingEntity(prey, false);
-          sfx.playCatch();
-
-          game.preys.splice(i, 1);
-          game.preys.push(spawnPrey(hunter));
+          completePreyKill(prey, i, hunter, hunter.mechanic === "ambush" && p.dashTimer > 0);
         }
       } else if (prey.hp < prey.maxHp) {
         prey.hp = Math.min(prey.maxHp, prey.hp + dt * 2.5);
@@ -3104,6 +3122,8 @@
     window.addEventListener(
       "keydown",
       (e) => {
+        const tag = e.target && e.target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || isModalOpen()) return;
         if (game.phase === "playing") {
           const isGameKey =
             e.code === "Space" ||
@@ -3129,6 +3149,10 @@
       game.keys[e.code] = false;
     });
 
+    window.addEventListener("blur", () => {
+      for (const k of Object.keys(game.keys)) game.keys[k] = false;
+    });
+
     canvas.addEventListener("contextmenu", (e) => {
       if (game.phase === "playing") {
         e.preventDefault();
@@ -3152,7 +3176,7 @@
       game.pointer.active = true;
       game.pointer.x = pos.x;
       game.pointer.y = pos.y;
-      if (game.phase === "playing") triggerSpecialSkill();
+      if (game.phase === "playing" && e.button === 0) triggerSpecialSkill();
     });
   }
 
@@ -3163,7 +3187,6 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  sfx.preload();
   configureCanvasDpr();
   initInputs();
   selectHunter("cheetah");

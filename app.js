@@ -123,10 +123,11 @@
     stop() {
       if (this.htmlAudio) {
         this.htmlAudio.pause();
-        this.htmlAudio.currentTime = 0;
         this.htmlAudio.onended = null;
         this.htmlAudio.onerror = null;
         this.htmlAudio.ontimeupdate = null;
+        this.htmlAudio.removeAttribute("src");
+        this.htmlAudio.load();
         this.htmlAudio = null;
       }
 
@@ -187,13 +188,14 @@
           if (state.playingCatId === cat.id) this.stop();
         };
 
+        let handledFail = false;
         const onFail = () => {
-          if (state.playingCatId !== cat.id) return;
+          if (handledFail || state.playingCatId !== cat.id) return;
+          handledFail = true;
           if (fallbackUrl) {
             tryPlayUrl(fallbackUrl, null);
           } else {
-            state.playingNote = "Tarayıcı bu ses akışını açamadı";
-            updatePlayingStatusLabels(cat.id, state.playingNote);
+            this.playAcousticDemo(cat, "Akustik sentez çalınıyor (yedek ses motoru)");
           }
         };
 
@@ -207,6 +209,8 @@
 
       if (voc.audioUrl) {
         tryPlayUrl(voc.audioUrl, voc.audioFallbackUrl || null);
+      } else {
+        this.playAcousticDemo(cat, "Akustik sentez çalınıyor");
       }
     },
 
@@ -452,7 +456,7 @@
       mobileMenuBtn.setAttribute("aria-expanded", String(open));
     });
 
-    mainNav.querySelectorAll("a").forEach((link) => {
+    mainNav.querySelectorAll("a, button").forEach((link) => {
       link.addEventListener("click", () => {
         mainNav.classList.remove("open");
         mobileMenuBtn.setAttribute("aria-expanded", "false");
@@ -1697,6 +1701,14 @@
     huntScenesGrid.addEventListener("click", (e) => {
       const card = e.target.closest("[data-scene-cat]");
       if (card) openCatModal(card.dataset.sceneCat);
+    });
+
+    huntScenesGrid.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const card = e.target.closest("[data-scene-cat]");
+      if (!card) return;
+      e.preventDefault();
+      openCatModal(card.dataset.sceneCat);
     });
   }
 
