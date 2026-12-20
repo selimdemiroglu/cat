@@ -28,6 +28,8 @@
   const hudEnergyLabel = document.getElementById("hud-energy-label");
   const hudEnergyFill = document.getElementById("hud-energy-fill");
   const muteBtn = document.getElementById("game-mute-btn");
+  const fullscreenBtn = document.getElementById("game-fullscreen-btn");
+  const gameShellEl = document.getElementById("game-shell");
   const restartBtn = document.getElementById("game-restart-btn");
   const clawBtn = document.getElementById("game-claw-btn");
   const roarBtn = document.getElementById("game-roar-btn");
@@ -1592,7 +1594,7 @@
             class="overlay-nick-input ${errorMsg ? "is-invalid" : ""}"
             maxlength="18"
             autocomplete="nickname"
-            placeholder="Örn: Selim, Cagan, SavanKrali..."
+            placeholder="Örn: selim, kaan, demiroğlu"
             value="${val}"
           />
         </div>
@@ -1796,12 +1798,12 @@
     if (clawBtn) {
       const cd = game.player.clawCooldown;
       clawBtn.disabled = game.phase !== "playing" || cd > 0;
-      clawBtn.textContent = cd > 0 ? `Pençe (${cd.toFixed(1)}s)` : "Pençe Darbesi (F)";
+      clawBtn.textContent = cd > 0 ? `Pençe (${cd.toFixed(1)}s)` : "Pençe Darbesi (J)";
     }
     if (roarBtn) {
       const rcd = game.player.roarCooldown;
       roarBtn.disabled = game.phase !== "playing" || rcd > 0;
-      roarBtn.textContent = rcd > 0 ? `Kükreme (${rcd.toFixed(1)}s)` : "Kükreme (E)";
+      roarBtn.textContent = rcd > 0 ? `Kükreme (${rcd.toFixed(1)}s)` : "Kükreme (K)";
     }
   }
 
@@ -1889,7 +1891,7 @@
     p.stealthed = false;
 
     if (hunter.mechanic === "sprint") {
-      const wantsSprint = (game.keys.Space || p.dashTimer > 0) && !p.overheated;
+      const wantsSprint = (game.keys.Space || game.keys.KeyL || p.dashTimer > 0) && !p.overheated;
       if (p.dashTimer > 0) p.dashTimer = Math.max(0, p.dashTimer - dt);
 
       if (p.overheated) {
@@ -2292,7 +2294,7 @@
         if (haz.clashTick <= 0) {
           haz.clashTick = 0.55;
           addParticles(target.x, target.y, "#D96236", 4, 80);
-          addPopup(target.x, target.y - 24, `⚠ ${haz.name.toUpperCase()} AVINI YİYOR! (F / E ile kov!)`, "#FF8B73");
+          addPopup(target.x, target.y - 24, `⚠ ${haz.name.toUpperCase()} AVINI YİYOR! (J / K ile kov!)`, "#FF8B73");
           sfx.playBite();
         }
         if (target.meat <= 0) {
@@ -3666,29 +3668,113 @@
     if (clawBtn) clawBtn.addEventListener("click", () => triggerClawStrike());
     if (roarBtn) roarBtn.addEventListener("click", () => triggerThreatRoar());
 
+    let fsFallbackTimer = null;
+
+    function isNativeFullscreen() {
+      return Boolean(document.fullscreenElement === gameShellEl || document.webkitFullscreenElement === gameShellEl);
+    }
+
+    function syncFullscreenBtn() {
+      if (!fullscreenBtn || !gameShellEl) return;
+      if (isNativeFullscreen() && fsFallbackTimer) {
+        clearTimeout(fsFallbackTimer);
+        fsFallbackTimer = null;
+      }
+      const active = isNativeFullscreen() || gameShellEl.classList.contains("is-pseudo-fullscreen");
+      fullscreenBtn.textContent = active ? "✕ Tam Ekrandan Çık" : "⛶ Tam Ekran";
+      fullscreenBtn.setAttribute("aria-pressed", String(active));
+    }
+
+    function enterPseudoFullscreen() {
+      if (!gameShellEl || isNativeFullscreen()) return;
+      gameShellEl.classList.add("is-pseudo-fullscreen");
+      document.body.style.overflow = "hidden";
+      syncFullscreenBtn();
+    }
+
+    function exitPseudoFullscreen() {
+      if (!gameShellEl) return;
+      if (fsFallbackTimer) {
+        clearTimeout(fsFallbackTimer);
+        fsFallbackTimer = null;
+      }
+      gameShellEl.classList.remove("is-pseudo-fullscreen");
+      document.body.style.overflow = "";
+      syncFullscreenBtn();
+    }
+
+    function toggleGameFullscreen() {
+      if (!gameShellEl) return;
+      if (isNativeFullscreen()) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFn) exitFn.call(document);
+        return;
+      }
+      if (gameShellEl.classList.contains("is-pseudo-fullscreen")) {
+        exitPseudoFullscreen();
+        return;
+      }
+      const reqFn = gameShellEl.requestFullscreen || gameShellEl.webkitRequestFullscreen;
+      if (reqFn) {
+        if (fsFallbackTimer) clearTimeout(fsFallbackTimer);
+        fsFallbackTimer = setTimeout(() => {
+          fsFallbackTimer = null;
+          if (!isNativeFullscreen()) enterPseudoFullscreen();
+        }, 180);
+        try {
+          const maybePromise = reqFn.call(gameShellEl);
+          if (maybePromise && typeof maybePromise.catch === "function") {
+            maybePromise.catch(enterPseudoFullscreen);
+          }
+        } catch (_) {
+          enterPseudoFullscreen();
+        }
+      } else {
+        enterPseudoFullscreen();
+      }
+    }
+
+    if (fullscreenBtn) {
+      fullscreenBtn.addEventListener("click", toggleGameFullscreen);
+    }
+    document.addEventListener("fullscreenchange", syncFullscreenBtn);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenBtn);
+
     muteBtn.addEventListener("click", () => {
       sfx.muted = !sfx.muted;
       muteBtn.textContent = sfx.muted ? "🔇 Sessiz" : "🔊 SFX";
     });
 
+    const MOVE_KEY_CODES = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+
     window.addEventListener(
       "keydown",
       (e) => {
+        if (e.key === "Escape" && gameShellEl && gameShellEl.classList.contains("is-pseudo-fullscreen")) {
+          e.preventDefault();
+          exitPseudoFullscreen();
+          return;
+        }
         const tag = e.target && e.target.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || isModalOpen()) return;
         if (game.phase === "playing") {
+          if (MOVE_KEY_CODES.has(e.code)) {
+            game.pointer.active = false;
+          }
           const isGameKey =
             e.code === "Space" ||
             e.key === " " ||
             ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code);
           if (isGameKey) e.preventDefault();
-          if ((e.code === "Space" || e.key === " ") && !game.keys.Space) {
+
+          // İki elle ergonomik kontroller: Sol el WASD + Space, Sağ el J (Pençe) / K (Kükreme) / L (Yetenek)
+          if ((e.code === "Space" || e.key === " " || e.code === "KeyL") && !game.keys[e.code]) {
             triggerSpecialSkill();
           }
-          if (e.code === "KeyF" && !game.keys.KeyF) {
+          if ((e.code === "KeyJ" || e.code === "KeyF") && !game.keys[e.code]) {
             triggerClawStrike();
           }
-          if (e.code === "KeyE" && !game.keys.KeyE) {
+          if ((e.code === "KeyK" || e.code === "KeyE" || e.code === "Enter") && !game.keys[e.code]) {
             triggerThreatRoar();
           }
         }
@@ -3712,11 +3798,17 @@
       }
     });
 
+    let lastMouseX = -999;
+    let lastMouseY = -999;
     canvas.addEventListener("pointermove", (e) => {
       const pos = canvasCoords(e);
-      game.pointer.active = true;
-      game.pointer.x = pos.x;
-      game.pointer.y = pos.y;
+      if (Math.hypot(pos.x - lastMouseX, pos.y - lastMouseY) > 3) {
+        game.pointer.active = true;
+        game.pointer.x = pos.x;
+        game.pointer.y = pos.y;
+        lastMouseX = pos.x;
+        lastMouseY = pos.y;
+      }
     });
 
     canvas.addEventListener("pointerleave", () => {

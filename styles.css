@@ -2185,8 +2185,13 @@ select {
 
 .hud-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
+}
+
+#game-fullscreen-btn {
+  white-space: nowrap;
 }
 
 .game-stage-wrap {
@@ -4516,4 +4521,59 @@ select {
   text-align: center;
   padding: 1.5rem 1rem !important;
   color: var(--ng-muted-dark);
+}
+
+/* ==========================================================================
+   2D Av Oyunu Tam Ekran (Fullscreen) Modu
+   ========================================================================== */
+
+#game-shell:fullscreen,
+#game-shell:-webkit-full-screen,
+#game-shell.is-pseudo-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border: none !important;
+  transform: none !important;
+  transition: none !important;
+  background: #0a0908;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+#game-shell:fullscreen .game-hunter-tabs,
+#game-shell:-webkit-full-screen .game-hunter-tabs,
+#game-shell.is-pseudo-fullscreen .game-hunter-tabs,
+#game-shell:fullscreen .game-brief-bar,
+#game-shell:-webkit-full-screen .game-brief-bar,
+#game-shell.is-pseudo-fullscreen .game-brief-bar,
+#game-shell:fullscreen .game-leaderboard,
+#game-shell:-webkit-full-screen .game-leaderboard,
+#game-shell.is-pseudo-fullscreen .game-leaderboard {
+  display: none;
+}
+
+#game-shell:fullscreen .game-stage-wrap,
+#game-shell:-webkit-full-screen .game-stage-wrap,
+#game-shell.is-pseudo-fullscreen .game-stage-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #050504;
+}
+
+#game-shell:fullscreen #hunt-canvas,
+#game-shell:-webkit-full-screen #hunt-canvas,
+#game-shell.is-pseudo-fullscreen #hunt-canvas {
+  width: min(100%, calc((100vh - 135px) * 16 / 9));
+  height: auto;
+  max-height: calc(100vh - 135px);
 }
