@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savana Felis — Afrika'nın 10 Yerli Yaban Kedisi Atlası</title>
+  <meta name="description" content="IUCN Kedi Uzmanları Grubu'na göre Afrika kıtasına özgü 10 yaban kedisi türünü keşfedin: yaşam döngüleri, av hayvanları, canlı Afrika haritası, gerçek sesler, atoma kadar yakınlaştırma ve 2D av oyunu." />
+  <meta property="og:title" content="Savana Felis — Afrika'nın 10 Yerli Yaban Kedisi Atlası" />
+  <meta property="og:description" content="Afrika'nın 10 yerli yaban kedisi: etkileşimli biyom haritası, gerçek kükreme kayıtları, atoma kadar 7 katmanlı yakınlaştırma ve canlı 2D ekosistem av oyunu." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/images/lion.jpg" />
+  <meta name="theme-color" content="#14110E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314110E'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23FAF7F0' stroke-width='1.8'/%3E%3Cpath d='M9.5 12 L13 8.8 L14.4 12.5 L17.6 12.5 L19 8.8 L22.5 12 L21 20 L16 23.5 L11 20 Z' fill='none' stroke='%23FAF7F0' stroke-width='1.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='2.8' fill='%23C6532D'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Üst Gezinme Çubuğu -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#ust" class="brand" aria-label="Savana Felis — Afrika'nın Vahşi Kedileri Ana Sayfa">
+        <span class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
+            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.8" opacity="0.92" />
+            <path d="M8.5 11.5 L12.5 8 L14.2 12.2 L17.8 12.2 L19.5 8 L23.5 11.5 L21.8 20.5 L16 24.5 L10.2 20.5 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M16 14.5 C17.8 14.5 19.2 15.8 19.2 17.2 C19.2 18.6 17.8 19.8 16 19.8 C14.2 19.8 12.8 18.6 12.8 17.2 C12.8 15.8 14.2 14.5 16 14.5 Z" fill="var(--brand-terra)" />
+            <line x1="16" y1="15.2" x2="16" y2="19.1" stroke="#FAF7F0" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>SAVANA FELİS</strong>
+          <small>AFRİKA YABAN KEDİLERİ ATLASI</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Ana menü">
+        <a href="#turler" class="nav-link">Türler</a>
+        <a href="#avlar" class="nav-link">Av Hayvanları</a>
+        <a href="#harita" class="nav-link">Harita</a>
+        <a href="#sesler" class="nav-link">Sesler</a>
+        <button class="nav-link nav-btn-link" id="nav-atomic-zoom-btn" type="button">Atomik Zoom</button>
+        <a href="#oyun" class="nav-link nav-link-accent">2D Av Oyunu</a>
+        <a href="#koruma" class="nav-link">Koruma</a>
+      </nav>
+
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menüyü aç/kapat" aria-expanded="false">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="ust">
+    <!-- Hero Bölümü -->
+    <section class="hero">
+      <div class="hero-media">
+        <img
+          src="https://commons.wikimedia.org/wiki/Special:FilePath/Panthera_leo_%26_Crocuta_crocuta.jpg"
+          alt="Masai Mara savanında aslanı çevreleyen benekli sırtlan"
+          class="hero-img"
+          referrerpolicy="no-referrer"
+        />
+        <div class="hero-vignette"></div>
+      </div>
+
+      <div class="container hero-single-col">
+        <div class="hero-content">
+          <p class="hero-eyebrow">IUCN Kedi Uzmanları Grubu • Afrika Kıta Envanteri</p>
+
+          <h1 class="hero-title">
+            Afrika'nın Vahşi Kedileri
+          </h1>
+
+          <p class="hero-lead">
+            Serengeti'nin kükreyen aslanlarından Kongo yağmur ormanlarının hayalet altın kedisine,
+            Sahra'nın iz bırakmayan kum kedisinden %60 av başarısına sahip minik kara ayaklı kediye:
+            Afrika kıtasının 10 yerli yaban kedisini yakından tanıyın.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#turler" class="btn btn-primary">10 Türü Keşfet</a>
+            <a href="#harita" class="btn btn-ghost">Afrika Haritası</a>
+            <button class="hero-text-link" id="hero-atomic-zoom-btn" type="button">Atoma Kadar Yakınlaştır →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="container hero-stats-wrap">
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-value">10</span>
+            <span class="stat-label">Yerli Yaban Kedisi Türü</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value accent-alert">5</span>
+            <span class="stat-label">Hassas (VU) Koruma Statüsü</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">120 <small>km/sa</small></span>
+            <span class="stat-label">En Yüksek Kara Hızı (Çita)</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">%60</span>
+            <span class="stat-label">En Yüksek Av Başarısı (Kara Ayaklı)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bölüm 1: İnteraktif Tür Rehberi -->
+    <section class="section" id="turler">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">Tür Envanteri</p>
+            <h2 class="section-title">Afrika'nın 10 Yerli Kedisi</h2>
+          </div>
+          <p class="section-desc">
+            Boyut, yaşam alanı ve IUCN Kırmızı Liste statüsüne göre filtreleyin; detaylı biyoloji,
+            avlanma stratejisi ve tehdit profili için herhangi bir karta tıklayın.
+          </p>
+        </div>
+
+        <!-- Filtreleme Paneli -->
+        <div class="filter-panel reveal" aria-label="Tür filtreleme araçları">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20L16.65 16.65"></path>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Tür adı, bilimsel ad veya özellik ara (örn. Panthera, çöl, sıçrama)..."
+              aria-label="Tür ara"
+            />
+          </div>
+
+          <div class="filter-groups">
+            <div class="filter-group">
+              <span class="filter-label">Boyut</span>
+              <div class="chip-row" data-filter-type="group">
+                <button class="filter-chip active" data-value="all">Tümü</button>
+                <button class="filter-chip" data-value="buyuk">Büyük (3)</button>
+                <button class="filter-chip" data-value="orta">Orta (3)</button>
+                <button class="filter-chip" data-value="kucuk">Küçük (4)</button>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <span class="filter-label">Habitat</span>
+              <div class="chip-row" data-filter-type="habitat">
+                <button class="filter-chip active" data-value="all">Tümü</button>
+                <button class="filter-chip" data-value="savan">Savan</button>
+                <button class="filter-chip" data-value="col">Çöl & Bozkır</button>
+                <button class="filter-chip" data-value="orman">Yağmur Ormanı</button>
+                <button class="filter-chip" data-value="sulak">Sulak Alan</button>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <span class="filter-label">Koruma Durumu (IUCN)</span>
+              <div class="chip-row" data-filter-type="iucn">
+                <button class="filter-chip active" data-value="all">Tümü</button>
+                <button class="filter-chip chip-vu" data-value="VU">Koruma Altında • Hassas (VU)</button>
+                <button class="filter-chip chip-lc" data-value="LC">Asgari Endişe (LC)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-status-bar">
+            <span id="result-count"><strong>10</strong> / 10 tür gösteriliyor</span>
+            <button class="reset-btn" id="reset-filters-btn" hidden>Filtreleri Sıfırla</button>
+          </div>
+        </div>
+
+        <!-- Tür Kartları Izgarası -->
+        <div class="cats-grid" id="cats-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Bölüm 1.5: Afrika'nın Av Hayvanları Rehberi -->
+    <section class="section section-prey" id="avlar">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">Av Anları ve Besin Zinciri</p>
+            <h2 class="section-title">Av Anları &amp; Avladıkları Hayvanlar</h2>
+          </div>
+          <p class="section-desc">
+            Afrika savanlarından gerçek av anı fotoğraflarını ve 10 yaban kedisinin avladığı başlıca memeli,
+            kemirgen, kuş ve sürüngen türlerini fotoğrafları ve savunma stratejileriyle inceleyin.
+          </p>
+        </div>
+
+        <!-- Gerçek Doğa Fotoğrafları: Vahşi Doğadan Av Anları -->
+        <div class="hunt-scenes-block reveal">
+          <div class="hunt-scenes-head">
+            <h3>Vahşi Doğadan Gerçek Av Anları</h3>
+            <span>Detay için herhangi bir av karesine tıklayın</span>
+          </div>
+          <div class="hunt-scenes-grid" id="hunt-scenes-grid"></div>
+        </div>
+
+        <div class="prey-subhead reveal">
+          <h3>Avladıkları 15 Hayvan Türü</h3>
+        </div>
+
+        <div class="prey-filter-bar reveal" id="prey-filter-bar">
+          <button class="filter-chip active" data-prey-filter="all">Tümü (15)</button>
+          <button class="filter-chip" data-prey-filter="otcul">Büyük Otçullar (5)</button>
+          <button class="filter-chip" data-prey-filter="memeli">Orta Boy Memeliler (4)</button>
+          <button class="filter-chip" data-prey-filter="kemirgen">Kemirgen &amp; Tavşanlar (3)</button>
+          <button class="filter-chip" data-prey-filter="kus_surungen">Kuş &amp; Sürüngenler (3)</button>
+        </div>
+
+        <div class="prey-gallery-grid reveal" id="prey-gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- Bölüm 2: Etkileşimli Afrika Haritası -->
+    <section class="section section-alt" id="harita">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">Coğrafi Dağılım</p>
+            <h2 class="section-title">Etkileşimli Afrika Haritası</h2>
+          </div>
+          <p class="section-desc">
+            Haritada bir bölgeye tıklayarak orada yaşayan yaban kedilerini keşfedin; ya da aşağıdan bir tür
+            seçerek Afrika kıtasındaki yayılım alanlarını anında aydınlatın.
+          </p>
+        </div>
+
+        <!-- Harita Üstü Tür Dağılım Seçicisi -->
+        <div class="map-species-bar reveal" id="map-species-bar" aria-label="Türe göre haritada vurgula"></div>
+
+        <div class="map-layout reveal">
+          <!-- SVG Afrika Haritası -->
+          <div class="map-canvas-card" id="map-canvas-card">
+            <div class="map-legend-top">
+              <span class="map-legend-pill"><i class="leg-dot active"></i> Seçili / Aktif Bölge</span>
+              <span class="map-legend-pill"><i class="leg-dot nil"></i> Nil &amp; Kongo Nehirleri</span>
+              <span class="map-legend-pill"><i class="leg-dot forest"></i> Yağmur Ormanı</span>
+              <span class="map-legend-pill"><i class="leg-dot desert"></i> Sahra &amp; Karoo</span>
+            </div>
+
+            <div class="map-svg-stage">
+              <svg
+                viewBox="0 0 600 660"
+                class="africa-svg"
+                id="africa-svg"
+                role="img"
+                aria-label="Afrika kıtasının 6 biyocoğrafik bölgesini, nehirlerini ve yaban kedilerini gösteren canlı etkileşimli harita"
+              >
+                <defs>
+                  <!-- Okyanus Batimetri Gradyanı -->
+                  <radialGradient id="ocean-bg" cx="50%" cy="46%" r="60%">
+                    <stop offset="0%" stop-color="#10202e" />
+                    <stop offset="65%" stop-color="#09131c" />
+                    <stop offset="100%" stop-color="#05090e" />
+                  </radialGradient>
+
+                  <!-- 6 Doğal Afrika Biyom Gradyanı -->
+                  <linearGradient id="biome-kuzey" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#a88044" />
+                    <stop offset="100%" stop-color="#6e4f24" />
+                  </linearGradient>
+                  <linearGradient id="biome-nil" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#2f7d7a" />
+                    <stop offset="100%" stop-color="#1d4d52" />
+                  </linearGradient>
+                  <linearGradient id="biome-bati" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#5d7d3d" />
+                    <stop offset="100%" stop-color="#354f25" />
+                  </linearGradient>
+                  <linearGradient id="biome-orta" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#266e46" />
+                    <stop offset="100%" stop-color="#144028" />
+                  </linearGradient>
+                  <linearGradient id="biome-dogu" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#b98a2e" />
+                    <stop offset="100%" stop-color="#755218" />
+                  </linearGradient>
+                  <linearGradient id="biome-guney" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#9c5b37" />
+                    <stop offset="100%" stop-color="#5e321d" />
+                  </linearGradient>
+
+                  <!-- Kıta Parıltı Filtresi -->
+                  <filter id="region-glow" x="-15%" y="-15%" width="130%" height="130%">
+                    <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#e0843f" flood-opacity="0.52" />
+                  </filter>
+
+                  <!-- Dairesel Kedi Avatar Kırpma Maskesi -->
+                  <clipPath id="map-avatar-clip" clipPathUnits="objectBoundingBox">
+                    <circle cx="0.5" cy="0.5" r="0.5" />
+                  </clipPath>
+                </defs>
+
+                <!-- Okyanus Arka Planı & Akıntı Çizgileri -->
+                <rect x="0" y="0" width="600" height="660" fill="url(#ocean-bg)" />
+                <g class="ocean-currents" aria-hidden="true">
+                  <path d="M 18,390 Q 75,365 110,420 T 175,540" class="ocean-wave" />
+                  <path d="M 32,430 Q 85,410 120,460 T 185,575" class="ocean-wave" />
+                  <path d="M 555,140 Q 520,185 575,215" class="ocean-wave" />
+                  <path d="M 520,395 Q 555,430 580,415" class="ocean-wave" />
+                  <text x="48" y="418" class="ocean-label">ATLANTİK</text>
+                  <text x="48" y="432" class="ocean-label">OKYANUSU</text>
+                  <text x="546" y="388" text-anchor="middle" class="ocean-label">HİNT</text>
+                  <text x="546" y="402" text-anchor="middle" class="ocean-label">OKYANUSU</text>
+                  <text x="330" y="22" text-anchor="middle" class="ocean-label">AKDENİZ</text>
+                </g>
+
+                <!-- Enlem Çizgileri -->
+                <g class="map-grid-lines" aria-hidden="true">
+                  <line x1="18" y1="158" x2="582" y2="158" class="lat-line" />
+                  <text x="578" y="152" text-anchor="end" class="lat-label">YENGEÇ DÖNENCESİ 23.5°K</text>
+
+                  <line x1="18" y1="328" x2="582" y2="328" class="lat-line equator" />
+                  <text x="24" y="322" class="lat-label equator">EKVATOR 0°</text>
+
+                  <line x1="18" y1="498" x2="582" y2="498" class="lat-line" />
+                  <text x="24" y="492" class="lat-label">OĞLAK DÖNENCESİ 23.5°G</text>
+                </g>
+
+                <!-- 6 Biyom Renkli Tıklanabilir Afrika Bölgesi -->
+                <g class="map-regions">
+                  <path
+                    id="region-kuzey"
+                    class="map-region biome-kuzey"
+                    data-region="kuzey"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Kuzey Afrika ve Sahra bölgesi"
+                    d="M 160,42 L 235,34 L 280,28 L 308,58 L 348,84 L 392,76 L 392,195 L 330,198 L 278,196 L 245,194 L 145,186 L 76,176 L 88,128 L 122,82 Z"
+                  />
+
+                  <path
+                    id="region-nil"
+                    class="map-region biome-nil"
+                    data-region="nil"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Nil Vadisi ve Mısır bölgesi"
+                    d="M 392,76 L 444,78 L 456,112 L 474,174 L 466,204 L 392,195 Z"
+                  />
+
+                  <path
+                    id="region-bati"
+                    class="map-region biome-bati"
+                    data-region="bati"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Batı Afrika bölgesi"
+                    d="M 76,176 L 145,186 L 245,194 L 278,196 L 272,308 L 232,286 L 166,292 L 116,274 L 82,238 L 62,198 Z"
+                  />
+
+                  <path
+                    id="region-orta"
+                    class="map-region biome-orta"
+                    data-region="orta"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Orta Afrika ve Kongo Havzası bölgesi"
+                    d="M 278,196 L 330,198 L 392,195 L 396,300 L 382,396 L 340,424 L 278,412 L 272,308 Z"
+                  />
+
+                  <path
+                    id="region-dogu"
+                    class="map-region biome-dogu"
+                    data-region="dogu"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Doğu Afrika Savanları bölgesi"
+                    d="M 392,195 L 466,204 L 500,232 L 564,242 L 534,316 L 494,376 L 474,432 L 418,434 L 382,396 L 396,300 Z"
+                  />
+
+                  <path
+                    id="region-guney"
+                    class="map-region biome-guney"
+                    data-region="guney"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Güney Afrika, Kalahari ve Karoo bölgesi"
+                    d="M 278,412 L 340,424 L 382,396 L 418,434 L 474,432 L 458,506 L 414,578 L 366,616 L 334,622 L 308,592 L 284,524 L 274,462 Z"
+                  />
+                </g>
+
+                <!-- Topografik Çöl Kumulu, Nehirler (Akan Nil & Kongo) ve Victoria Gölü -->
+                <g class="geo-details" aria-hidden="true">
+                  <!-- Sahra Kumul Dokusu -->
+                  <path d="M 135,105 Q 195,92 255,106 T 360,104" class="dune-ridge" />
+                  <path d="M 110,142 Q 180,130 250,144 T 365,138" class="dune-ridge" />
+
+                  <!-- Akan Nil Nehri ve Deltası -->
+                  <path d="M 432,334 C 426,285 436,245 426,195 C 434,160 420,132 430,96 L 424,78" class="river-base" />
+                  <path d="M 432,334 C 426,285 436,245 426,195 C 434,160 420,132 430,96 L 424,78" class="river-flow" />
+                  <path d="M 430,96 L 439,79" class="river-base" />
+
+                  <!-- Kongo Nehri Kıvrımı -->
+                  <path d="M 282,366 C 315,345 318,285 352,278 C 374,274 382,312 372,356" class="river-base" />
+                  <path d="M 282,366 C 315,345 318,285 352,278 C 374,274 382,312 372,356" class="river-flow" />
+
+                  <!-- Victoria Gölü -->
+                  <ellipse cx="422" cy="346" rx="12" ry="10" class="lake-victoria" />
+                </g>
+
+                <!-- Dinamik Yayılım Koridorları (Tür seçilince bölgeleri birbirine bağlar!) -->
+                <g id="map-corridors" class="map-corridors" aria-hidden="true"></g>
+
+                <!-- Madagaskar (Referans) -->
+                <g class="madagascar-group" aria-hidden="true">
+                  <path
+                    class="madagascar-path"
+                    d="M 526,474 L 548,488 L 542,554 L 516,574 L 504,536 L 512,494 Z"
+                  />
+                  <text x="526" y="592" text-anchor="middle" class="madagascar-label">Madagaskar</text>
+                  <text x="526" y="605" text-anchor="middle" class="madagascar-sub">(yerli kedi yok)</text>
+                </g>
+
+                <!-- Bölge Etiketleri & Canlı Radar Noktaları -->
+                <g class="map-labels" aria-hidden="true">
+                  <g class="map-pin" data-pin="kuzey" transform="translate(232, 118)">
+                    <circle r="15" class="pin-ring-outer" />
+                    <circle r="10" class="pin-pulse" />
+                    <circle r="4.5" class="pin-core" />
+                    <text y="24" text-anchor="middle" class="region-label">KUZEY AFRİKA</text>
+                    <text y="36" text-anchor="middle" class="region-sub">Sahra Çölü</text>
+                  </g>
+
+                  <g class="map-pin" data-pin="nil" transform="translate(432, 132)">
+                    <circle r="14" class="pin-ring-outer" />
+                    <circle r="9" class="pin-pulse" />
+                    <circle r="4.5" class="pin-core" />
+                    <text y="23" text-anchor="middle" class="region-label">NİL VADİSİ</text>
+                  </g>
+
+                  <g class="map-pin" data-pin="bati" transform="translate(166, 236)">
+                    <circle r="15" class="pin-ring-outer" />
+                    <circle r="10" class="pin-pulse" />
+                    <circle r="4.5" class="pin-core" />
+                    <text y="24" text-anchor="middle" class="region-label">BATI AFRİKA</text>
+                  </g>
+
+                  <g class="map-pin" data-pin="orta" transform="translate(334, 304)">
+                    <circle r="15" class="pin-ring-outer" />
+                    <circle r="10" class="pin-pulse" />
+                    <circle r="4.5" class="pin-core" />
+                    <text y="24" text-anchor="middle" class="region-label">KONGO HAVZASI</text>
+                  </g>
+
+                  <g class="map-pin" data-pin="dogu" transform="translate(468, 310)">
+                    <circle r="15" class="pin-ring-outer" />
+                    <circle r="10" class="pin-pulse" />
+                    <circle r="4.5" class="pin-core" />
+                    <text y="24" text-anchor="middle" class="region-label">DOĞU AFRİKA</text>
+                    <text y="36" text-anchor="middle" class="region-sub">Serengeti</text>
+                  </g>
+
+                  <g class="map-pin" data-pin="guney" transform="translate(362, 514)">
+                    <circle r="15" class="pin-ring-outer" />
+                    <circle r="10" class="pin-pulse" />
+                    <circle r="4.5" class="pin-core" />
+                    <text y="24" text-anchor="middle" class="region-label">GÜNEY AFRİKA</text>
+                    <text y="36" text-anchor="middle" class="region-sub">Karoo &amp; Kalahari</text>
+                  </g>
+                </g>
+
+                <!-- Harita Üzerinde Canlı Tıklanabilir Kedi Fotoğraf İşaretçileri -->
+                <g id="map-cat-markers" class="map-cat-markers"></g>
+
+                <!-- Pusula Gülü (Sol Alt) -->
+                <g class="compass-rose" transform="translate(64, 594)" aria-hidden="true">
+                  <circle r="24" class="compass-ring" />
+                  <polygon points="0,-18 4.5,0 0,4 -4.5,0" class="compass-north" />
+                  <polygon points="0,18 4.5,0 0,-4 -4.5,0" class="compass-south" />
+                  <text y="-28" text-anchor="middle" class="compass-letter">K</text>
+                </g>
+              </svg>
+
+              <!-- Harita Üzerinde Canlı Tıklanabilir Kedi Fotoğraf İşaretçileri -->
+              <div class="map-cat-overlay" id="map-cat-overlay" aria-label="Harita üzerindeki yaban kedileri"></div>
+
+              <!-- Canlı Hover Bilgi Kartı -->
+              <div class="map-floating-tooltip" id="map-floating-tooltip" hidden></div>
+            </div>
+
+            <!-- Alt Canlı Biyom Telemetri Şeridi -->
+            <div class="map-biome-strip" id="map-biome-strip"></div>
+          </div>
+
+          <!-- Sağ Bilgi & Tür Paneli -->
+          <aside class="map-detail-panel" id="map-detail-panel" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bölüm 3: Biyoakustik Ses ve Kükreme Stüdyosu -->
+    <section class="section" id="sesler">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">Biyoakustik Arşiv</p>
+            <h2 class="section-title">Kükreme ve Çağrı Stüdyosu</h2>
+          </div>
+          <p class="section-desc">
+            Afrika kedilerinin yalnızca ikisi (<strong>Aslan</strong> ve <strong>Leopar</strong>) esnek hyoid bağı
+            sayesinde kükreyebilir; <strong>Çita</strong> dahil diğer 8 tür cıvıltı, havlama ve sürekli mırıltıyla
+            iletişim kurar.
+          </p>
+        </div>
+
+        <div class="sound-filter-bar reveal" id="sound-filter-bar">
+          <button class="filter-chip active" data-sound-filter="all">Tümü — Gerçek Sesler (10)</button>
+          <button class="filter-chip" data-sound-filter="archive">● Doğrudan Tür Kayıtları (4)</button>
+          <button class="filter-chip" data-sound-filter="roar">Kükreyenler — Panthera (2)</button>
+          <button class="filter-chip" data-sound-filter="purr">Mırıldayan &amp; Çağrı Yapanlar (8)</button>
+        </div>
+
+        <div class="sounds-grid reveal" id="sounds-grid"></div>
+      </div>
+    </section>
+
+    <!-- Bölüm 4: 2D Türe Özgü Afrika Av Oyunu -->
+    <section class="section section-alt" id="oyun">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">İnteraktif 2D Simülasyon</p>
+            <h2 class="section-title">Afrika Av Arenası (2D Oyun)</h2>
+          </div>
+          <p class="section-desc">
+            Bir Afrika yaban kedisi seçin ve o türün gerçek doğadaki avlanma tekniğiyle kendi ekosistemindeki
+            avları yakalayın. Her türün özel yeteneği, avları ve tehlikeleri farklıdır.
+          </p>
+        </div>
+
+        <div class="game-shell reveal" id="game-shell">
+          <!-- Tür Seçim Şeridi -->
+          <div class="game-hunter-tabs" id="game-hunter-tabs" role="tablist" aria-label="Avcı türü seçin"></div>
+
+          <!-- Seçili Tür Bilgi ve Kontrol Şeridi -->
+          <div class="game-brief-bar" id="game-brief-bar"></div>
+
+          <!-- Canlı HUD -->
+          <div class="game-hud">
+            <div class="hud-stat hud-hp-wrap">
+              <div class="hud-hp-head">
+                <span id="hud-hp-label">CAN</span>
+                <strong id="hud-hp-text" class="hud-hp-num">100 / 100</strong>
+              </div>
+              <div class="hud-hp-track">
+                <div class="hud-hp-fill" id="hud-hp-fill" style="width: 100%"></div>
+              </div>
+            </div>
+            <div class="hud-stat">
+              <span>SKOR</span>
+              <strong id="hud-score">0</strong>
+            </div>
+            <div class="hud-stat">
+              <span>AV / KOMBO</span>
+              <strong id="hud-catches">0 • x1</strong>
+            </div>
+            <div class="hud-stat">
+              <span>SÜRE</span>
+              <strong id="hud-time">60s</strong>
+            </div>
+            <div class="hud-stat hud-energy-wrap">
+              <span id="hud-energy-label">ÖZEL YETENEK</span>
+              <div class="hud-energy-track">
+                <div class="hud-energy-fill" id="hud-energy-fill" style="width: 100%"></div>
+              </div>
+            </div>
+            <div class="hud-actions">
+              <button class="icon-mini-btn" id="game-mute-btn" title="Oyun ses efektlerini aç/kapat" aria-label="Oyun seslerini aç veya kapat">
+                🔊 SFX
+              </button>
+              <button class="icon-mini-btn" id="game-restart-btn" title="Yeni düşmanlarla yeniden başlat">
+                ↻ Yeni Tur
+              </button>
+            </div>
+          </div>
+
+          <!-- 2D Canvas Sahnesi -->
+          <div class="game-stage-wrap">
+            <canvas
+              id="hunt-canvas"
+              width="960"
+              height="540"
+              aria-label="Afrika Av Arenası 2D oyun tuvali"
+            ></canvas>
+
+            <!-- Başlangıç / Tur Sonu Katmanı -->
+            <div class="game-overlay" id="game-overlay">
+              <div class="game-overlay-card" id="game-overlay-card"></div>
+            </div>
+          </div>
+
+          <!-- Alt Kontrol Rehberi & Hızlı Çatışma Butonları -->
+          <div class="game-controls-footer">
+            <div class="controls-hint">
+              <span><kbd>WASD</kbd> / Fare: Hareket</span>
+              <span><kbd>Space</kbd> / Sol Tık: Özel Yetenek</span>
+              <span><kbd>F</kbd> / Sağ Tık: Pençe Darbesi</span>
+              <span><kbd>E</kbd>: Kükreme (Avını Koru)</span>
+            </div>
+            <div class="game-combat-btns">
+              <button class="icon-mini-btn game-action-btn" id="game-claw-btn" type="button">Pençe Darbesi (F)</button>
+              <button class="icon-mini-btn game-action-btn" id="game-roar-btn" type="button">Kükreme (E)</button>
+              <div class="game-highscore-pill" id="game-highscore-pill">En Yüksek Skor: 0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bölüm 5: Tür Karşılaştırma Modülü -->
+    <section class="section" id="karsilastir">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">Yan Yana Karşılaştırma</p>
+            <h2 class="section-title">Tür Karşılaştırma Stüdyosu</h2>
+          </div>
+          <p class="section-desc">
+            İki Afrika kedisini hız, ağırlık, vücut uzunluğu ve avlanma başarı oranı bakımından
+            anında kıyaslayın veya hazır eşleşmelerden birini deneyin.
+          </p>
+        </div>
+
+        <div class="preset-bar reveal" id="compare-presets"></div>
+
+        <div class="compare-shell reveal">
+          <div class="compare-selectors">
+            <div class="compare-picker" id="picker-a">
+              <div class="picker-top">
+                <span class="picker-tag tag-a">TÜR A</span>
+                <select id="select-cat-a" aria-label="Birinci türü seçin"></select>
+              </div>
+              <div class="picker-preview" id="preview-a"></div>
+            </div>
+
+            <button class="swap-btn" id="swap-cats-btn" title="Türlerin yerini değiştir" aria-label="Türlerin yerini değiştir">
+              ⇄
+            </button>
+
+            <div class="compare-picker" id="picker-b">
+              <div class="picker-top">
+                <span class="picker-tag tag-b">TÜR B</span>
+                <select id="select-cat-b" aria-label="İkinci türü seçin"></select>
+              </div>
+              <div class="picker-preview" id="preview-b"></div>
+            </div>
+          </div>
+
+          <div class="compare-metrics" id="compare-metrics"></div>
+          <div class="compare-qualitative" id="compare-qualitative"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bölüm 3: Habitat ve Ekosistem Rehberi -->
+    <section class="section" id="habitatlar">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">Ekosistem ve Yaşam Alanları</p>
+            <h2 class="section-title">Afrika'nın Dört Büyük Habitatı</h2>
+          </div>
+          <p class="section-desc">
+            Kavurucu Sahra kumullarından Kongo'nun nemli gölgeliklerine kadar her ekosistem,
+            farklı anatomik adaptasyonlara sahip kedilere ev sahipliği yapar.
+          </p>
+        </div>
+
+        <div class="habitats-grid" id="habitats-grid"></div>
+      </div>
+    </section>
+
+    <!-- Bölüm 4: IUCN Koruma Durumu -->
+    <section class="section section-alt" id="koruma">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker">Koruma ve Gelecek</p>
+            <h2 class="section-title">IUCN Kırmızı Liste Özeti</h2>
+          </div>
+          <p class="section-desc">
+            Afrika'daki 10 yerli yaban kedisi türünün tam yarısı küresel ölçekte
+            <strong>Hassas (Vulnerable)</strong> kategorisinde yer alıyor ve nüfusları düşüş eğiliminde.
+          </p>
+        </div>
+
+        <div class="conservation-layout reveal">
+          <!-- Donut Grafik & Tür Dağılımı -->
+          <div class="conservation-chart-card">
+            <div class="donut-wrap">
+              <svg viewBox="0 0 180 180" class="donut-svg" aria-label="IUCN Koruma Durumu Dağılımı: 5 Hassas, 5 Asgari Endişe">
+                <circle class="donut-track" cx="90" cy="90" r="68"></circle>
+                <!-- 50% VU (half circumference of r=68 -> 2*pi*68 = 427.25, half = 213.6) -->
+                <circle
+                  class="donut-segment segment-vu"
+                  cx="90"
+                  cy="90"
+                  r="68"
+                  stroke-dasharray="211 428"
+                  stroke-dashoffset="0"
+                ></circle>
+                <circle
+                  class="donut-segment segment-lc"
+                  cx="90"
+                  cy="90"
+                  r="68"
+                  stroke-dasharray="211 428"
+                  stroke-dashoffset="-214"
+                ></circle>
+              </svg>
+              <div class="donut-center">
+                <strong>%50</strong>
+                <span>Tehdit Altında</span>
+              </div>
+            </div>
+
+            <div class="conservation-lists" id="conservation-lists"></div>
+          </div>
+
+          <!-- Başlıca Tehditler -->
+          <div class="threats-grid">
+            <article class="threat-card">
+              <span class="threat-index">01</span>
+              <h3>Habitat Kaybı ve Parçalanma</h3>
+              <p>
+                Tarım arazilerinin genişlemesi, ormansızlaşma ve yol ağları büyük av alanlarını bölerek
+                aslan, çita ve endemik Afrika altın kedisi popülasyonlarını izole ediyor.
+              </p>
+            </article>
+
+            <article class="threat-card">
+              <span class="threat-index">02</span>
+              <h3>İnsan–Yaban Hayatı Çatışması</h3>
+              <p>
+                Doğal avların azalmasıyla çiftlik hayvanlarına yönelen yırtıcılara karşı kurulan zehirli
+                yemler yalnızca büyük kedileri değil, kara ayaklı kedi gibi küçük türleri de vuruyor.
+              </p>
+            </article>
+
+            <article class="threat-card">
+              <span class="threat-index">03</span>
+              <h3>Kaçak Avcılık ve Tel Tuzaklar</h3>
+              <p>
+                Orman et ticareti (bushmeat) için yerleştirilen seçici olmayan tel tuzaklar Afrika altın
+                kedisi için bir numaralı tehditken, yasa dışı evcil hayvan ticareti çita ve kum kedisini hedef alıyor.
+              </p>
+            </article>
+
+            <article class="threat-card">
+              <span class="threat-index">04</span>
+              <h3>Melezleşme ve Sulak Alan Kuruması</h3>
+              <p>
+                Afrika yaban kedisi evcil kedilerle melezleşerek genetik özgünlüğünü kaybetme riski taşırken,
+                Nil Deltası'ndaki sulak alan kaybı bataklık kedisinin kıtadaki son sığınağını daraltıyor.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Alt Bilgi -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-row">
+          <span class="brand-crest brand-crest-sm" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+              <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.8" />
+              <path d="M8.5 11.5 L12.5 8 L14.2 12.2 L17.8 12.2 L19.5 8 L23.5 11.5 L21.8 20.5 L16 24.5 L10.2 20.5 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              <circle cx="16" cy="17.2" r="2.6" fill="var(--ng-yellow)" />
+            </svg>
+          </span>
+          <strong>SAVANA FELİS — AFRİKA YABAN KEDİLERİ ATLASI</strong>
+        </div>
+        <p>
+          Veriler IUCN Kedi Uzmanları Grubu (Cat Specialist Group) ve IUCN Kırmızı Liste sınıflandırmaları
+          temel alınarak hazırlanmıştır.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="#turler">Türler</a>
+        <a href="#avlar">Av Hayvanları</a>
+        <a href="#harita">Harita</a>
+        <a href="#sesler">Sesler</a>
+        <a href="#oyun">2D Av Oyunu</a>
+        <a href="#karsilastir">Karşılaştır</a>
+        <a href="#koruma">Koruma</a>
+        <a href="#ust" class="back-top">Yukarı ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Tür Detay Modalı -->
+  <div class="modal-backdrop" id="cat-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog">
+      <button class="modal-close" id="modal-close" aria-label="Pencereyi kapat">✕</button>
+
+      <div class="modal-body" id="modal-content"></div>
+
+      <div class="modal-footer-nav">
+        <button class="modal-nav-btn" id="modal-prev">← Önceki Tür</button>
+        <div class="modal-footer-center">
+          <button class="btn btn-primary btn-sm" id="modal-atomic-btn" type="button">Atoma Kadar Yakınlaştır</button>
+          <button class="modal-nav-btn" id="modal-compare-btn" type="button">Karşılaştır</button>
+        </div>
+        <button class="modal-nav-btn" id="modal-next">Sonraki Tür →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mikroskobik & Atomik Zoom Laboratuvarı Modalı -->
+  <div class="zoom-backdrop" id="zoom-modal" role="dialog" aria-modal="true" aria-labelledby="zoom-modal-title" hidden>
+    <div class="zoom-dialog">
+      <header class="zoom-header">
+        <div class="zoom-header-left">
+          <span class="brand-crest brand-crest-sm" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+              <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.8" />
+              <path d="M8.5 11.5 L12.5 8 L14.2 12.2 L17.8 12.2 L19.5 8 L23.5 11.5 L21.8 20.5 L16 24.5 L10.2 20.5 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              <circle cx="16" cy="17.2" r="2.6" fill="var(--ng-yellow)" />
+            </svg>
+          </span>
+          <div>
+            <p class="zoom-kicker">MAKRO → ATOMİK ÖLÇEK LABORATUVARI</p>
+            <h2 id="zoom-modal-title">Afrika Aslanı — Atoma Kadar Yakınlaştırma</h2>
+          </div>
+        </div>
+
+        <div class="zoom-header-controls">
+          <select id="zoom-cat-select" aria-label="Zoom yapılacak türü seçin"></select>
+          <button class="icon-mini-btn zoom-lock-btn" id="zoom-lock-btn" type="button" aria-pressed="false" title="Bulunduğun katmanda kalıp 1×–8× serbest yakınlaştır">🔓 Katman Kilidi</button>
+          <button class="btn btn-primary btn-sm" id="zoom-autodive-btn" type="button">▶ Otomatik Dalış</button>
+          <button class="zoom-close-btn" id="zoom-close-btn" type="button" aria-label="Atomik zoom penceresini kapat">✕</button>
+        </div>
+      </header>
+
+      <div class="zoom-body">
+        <div class="zoom-stage-wrap">
+          <canvas id="atomic-zoom-canvas" width="960" height="540" aria-label="Hayvandan atomlara doğru sürekli yakınlaştırma tuvali"></canvas>
+
+          <!-- Canlı Optik Ölçek Göstergesi -->
+          <div class="zoom-hud-top">
+            <div class="zoom-readout">
+              <span>BÜYÜTME</span>
+              <strong id="zoom-mag-readout">1×</strong>
+            </div>
+            <div class="zoom-readout">
+              <span>ÖLÇEK</span>
+              <strong id="zoom-scale-readout">1,0 m</strong>
+            </div>
+            <div class="zoom-readout">
+              <span>KATMAN</span>
+              <strong id="zoom-stage-readout">1 / 6 • Makro Portre</strong>
+            </div>
+          </div>
+
+          <div class="zoom-wheel-hint" id="zoom-wheel-hint">İmleç noktasına yakınlaştır • Sürükle: Gezin / 3D Döndür • Çift tıkla: Yakınlaş</div>
+        </div>
+
+        <!-- Sağ Bilimsel Açıklama Paneli -->
+        <aside class="zoom-info-panel">
+          <p class="zoom-info-kicker" id="zoom-info-kicker">SEVİYE 01 • MAKRO GÖRÜNÜM</p>
+          <h3 id="zoom-info-title">Canlı Kürk &amp; Anatomi</h3>
+          <p id="zoom-info-desc"></p>
+
+          <div class="zoom-species-note" id="zoom-species-note"></div>
+
+          <div class="zoom-quick-btns">
+            <button class="icon-mini-btn" id="zoom-out-btn" type="button">− Uzaklaştır</button>
+            <button class="icon-mini-btn" id="zoom-in-btn" type="button">+ Yakınlaştır</button>
+            <button class="icon-mini-btn" id="zoom-reset-btn" type="button">↻ 1× Sıfırla</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Alt Sürekli Logaritmik Zoom Çubuğu & 6 Katman Sekmesi -->
+      <div class="zoom-controls-bar">
+        <input
+          type="range"
+          id="zoom-slider"
+          min="0"
+          max="100"
+          step="0.1"
+          value="0"
+          aria-label="Yakınlaştırma seviyesi (Makrodan Atoma)"
+        />
+        <div class="zoom-stage-tabs" id="zoom-stage-tabs">
+          <button class="zoom-stage-btn active" data-zoom-target="0" type="button">1. Hayvan (1×)</button>
+          <button class="zoom-stage-btn" data-zoom-target="21" type="button">2. Kürk &amp; Kıl</button>
+          <button class="zoom-stage-btn" data-zoom-target="37" type="button">3. Kemik &amp; İskelet</button>
+          <button class="zoom-stage-btn" data-zoom-target="53" type="button">4. Canlı Hücre</button>
+          <button class="zoom-stage-btn" data-zoom-target="68" type="button">5. DNA Sarmalı</button>
+          <button class="zoom-stage-btn" data-zoom-target="82" type="button">6. Moleküller</button>
+          <button class="zoom-stage-btn" data-zoom-target="97" type="button">7. Karbon Atomu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/cats.js"></script>
+  <script src="app.js"></script>
+  <script src="game.js"></script>
+  <script src="atomic-zoom.js"></script>
+</body>
+</html>
