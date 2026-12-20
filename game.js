@@ -1228,10 +1228,11 @@
     while (game.level < 5 && game.xp >= LEVEL_XP_CAPS[game.level]) {
       game.level += 1;
       game.levelFlash = 0.85;
-      game.health = Math.min(game.maxHealth, game.health + 24);
+      const lvlHeal = getScoreMultiplier() > 1 ? 25 : 14;
+      game.health = Math.min(game.maxHealth, game.health + lvlHeal);
       game.screenShake = Math.max(game.screenShake, 6);
       addParticles(x, y, "#FFD45C", 22, 185);
-      addPopup(x, y - 42, `★ SEVİYE ATLANDI! LVL ${game.level} (+HIZ +GÜÇ +24 CAN)`, "#FFD45C");
+      addPopup(x, y - 42, `★ SEVİYE ATLANDI! LVL ${game.level} (+HIZ +GÜÇ +${lvlHeal} CAN)`, "#FFD45C");
       sfx.playCatch();
     }
   }
@@ -1446,15 +1447,14 @@
     if (p.invulnTimer > 0 || game.phase !== "playing") return;
 
     const isBoostNick = getScoreMultiplier() > 1;
-    const dmgScale = isBoostNick ? 0.18 : 0.38;
-    const dmg = Math.max(3, Math.round(damageAmount * dmgScale));
+    const dmg = isBoostNick ? Math.max(2, Math.round(damageAmount * 0.15)) : Math.round(damageAmount);
     game.health = Math.max(0, game.health - dmg);
     game.lastDamageTaken = dmg;
     game.combo = 1;
     game.comboTimer = 0;
-    game.damageFlash = 0.48;
-    game.screenShake = Math.min(12, 5 + dmg * 0.16);
-    p.invulnTimer = 2.4;
+    game.damageFlash = 0.58;
+    game.screenShake = Math.min(14, 6 + dmg * 0.16);
+    p.invulnTimer = isBoostNick ? 2.6 : 1.4;
 
     const dx = p.x - attackerX;
     const dy = p.y - attackerY;
@@ -1866,10 +1866,9 @@
     if (p.roarCooldown > 0) p.roarCooldown = Math.max(0, p.roarCooldown - dt);
     if (p.roarWaveTimer > 0) p.roarWaveTimer = Math.max(0, p.roarWaveTimer - dt);
 
-    // Doğal can yenilenmesi (çatışma dışında yavaşça iyileşir)
-    if (game.health > 0 && game.health < game.maxHealth && p.invulnTimer <= 0) {
-      const regenRate = getScoreMultiplier() > 1 ? 5.5 : 2.6;
-      game.health = Math.min(game.maxHealth, game.health + regenRate * dt);
+    // Özel nick için yavaş can yenilenmesi (normal oyuncular için orijinal kural korunur)
+    if (getScoreMultiplier() > 1 && game.health > 0 && game.health < game.maxHealth && p.invulnTimer <= 0) {
+      game.health = Math.min(game.maxHealth, game.health + 6.0 * dt);
     }
 
     p.inCover = game.coverZones.some((cz) => Math.hypot(p.x - cz.x, p.y - cz.y) < cz.r * 0.9);
@@ -2098,8 +2097,9 @@
         c.meat -= dt * 48;
         if (Math.random() < 0.16) addParticles(c.x, c.y, "#E0843F", 1, 55);
         if (c.meat <= 0) {
-          const heal = Math.round(Math.min(game.maxHealth - game.health, 24));
-          game.health = Math.min(game.maxHealth, game.health + 24);
+          const healAmt = getScoreMultiplier() > 1 ? 25 : 14;
+          const heal = Math.round(Math.min(game.maxHealth - game.health, healAmt));
+          game.health = Math.min(game.maxHealth, game.health + healAmt);
           game.score += c.bonusPoints;
           addPopup(c.x, c.y - 18, heal > 0 ? `BESLENDİN! +${c.bonusPoints} • +${heal} CAN` : `AV KORUNDU! +${c.bonusPoints}`, "#9CE8B6");
           sfx.playCatch();
@@ -2388,9 +2388,10 @@
       if (h.hp <= 0) {
         game.ecosystemKills += 1;
         const rivalPts = 220 * getScoreMultiplier();
+        const rivalHeal = getScoreMultiplier() > 1 ? 25 : 15;
         game.score += rivalPts;
-        game.health = Math.min(game.maxHealth, game.health + 25);
-        addPopup(h.x, h.y - 20, `★ ${h.name} ALT EDİLDİ! +${rivalPts} • +25 CAN`, "#9CE8B6");
+        game.health = Math.min(game.maxHealth, game.health + rivalHeal);
+        addPopup(h.x, h.y - 20, `★ ${h.name} ALT EDİLDİ! +${rivalPts} • +${rivalHeal} CAN`, "#9CE8B6");
         addParticles(h.x, h.y, "#FF6257", 18, 160);
         spawnDyingEntity(h, true);
         sfx.playAggro(h.kind);
