@@ -1236,12 +1236,17 @@
     }
   }
 
+  function getScoreMultiplier() {
+    const n = cleanNickname(leaderboard.nickname).toLocaleLowerCase("tr-TR");
+    return n === "versoyu sikicem" ? 2 : 1;
+  }
+
   function completePreyKill(prey, preyIdx, hunter, fromAmbush = false) {
     const ambushBonus = fromAmbush ? 30 : 0;
     const maxComboCap = hunter.mechanic === "combo_dash" ? 5 : 3;
-    const totalEarned = (prey.points + ambushBonus) * game.combo;
+    const totalEarned = (prey.points + ambushBonus) * game.combo * getScoreMultiplier();
     const immediatePts = Math.round(totalEarned * 0.6);
-    const carcassBonus = Math.max(40, totalEarned - immediatePts);
+    const carcassBonus = Math.max(40 * getScoreMultiplier(), totalEarned - immediatePts);
 
     game.score += immediatePts;
     game.catches += 1;
@@ -2373,9 +2378,10 @@
       const h = game.hazards[idx];
       if (h.hp <= 0) {
         game.ecosystemKills += 1;
-        game.score += 220;
+        const rivalPts = 220 * getScoreMultiplier();
+        game.score += rivalPts;
         game.health = Math.min(game.maxHealth, game.health + 15);
-        addPopup(h.x, h.y - 20, `★ ${h.name} ALT EDİLDİ! +220 • +15 CAN`, "#9CE8B6");
+        addPopup(h.x, h.y - 20, `★ ${h.name} ALT EDİLDİ! +${rivalPts} • +15 CAN`, "#9CE8B6");
         addParticles(h.x, h.y, "#FF6257", 18, 160);
         spawnDyingEntity(h, true);
         sfx.playAggro(h.kind);
