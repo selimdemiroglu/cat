@@ -1,5 +1,5 @@
 /**
- * Savana Felis — 12 Katmanlı Yüksek Performanslı (60 FPS) Makro → Atomaltı → Planck Ötesi Zoom Laboratuvarı
+ * Savana Felis — 13 Katmanlı Yüksek Performanslı (60 FPS) Makro → Atomaltı → Planck Ötesi → Nihai Boyut Zoom Laboratuvarı
  * Offscreen sprite önbellekleme, otomatik görsel boyut optimizasyonu ve tam piksel imleç-kilitli optik kamera.
  */
 
@@ -14,8 +14,8 @@
 
   const W = 960;
   const H = 540;
-  const MAX_LEVEL = 120;
-  const ASSET_VER = "v3";
+  const MAX_LEVEL = 128;
+  const ASSET_VER = "v4";
 
   // DOM Referansları
   const titleEl = document.getElementById("zoom-modal-title");
@@ -53,7 +53,8 @@
     boneSEM: "https://commons.wikimedia.org/wiki/Special:FilePath/Bertazzo_S_SEM_deproteined_bone_-_cranium_rat_-_x10k.jpg",
     cellFluorescence: "https://commons.wikimedia.org/wiki/Special:FilePath/Multicolor_fluorescence_image_of_a_living_HeLa_cell.jpg",
     cellNuclei: "https://commons.wikimedia.org/wiki/Special:FilePath/DAPI-stained_nuclei_of_HeLa_cells.jpg",
-    quantumCore: resolveLocalAsset("assets/images/quantum-core.jpg")
+    quantumCore: resolveLocalAsset("assets/images/quantum-core.jpg"),
+    quantumBeyond: resolveLocalAsset("assets/images/quantum-beyond.jpg")
   };
 
   const SPECIES_PROFILES = {
@@ -150,7 +151,7 @@
       max: 12,
       is3D: false,
       name: "Canlı Hayvan",
-      kicker: "Seviye 1 / 12 • Makro Görünüm (1× – 18×)",
+      kicker: "Seviye 1 / 13 • Makro Görünüm (1× – 18×)",
       title: "Canlı Hayvan ve Dış Anatomi",
       desc: "İmleci tam olarak gözüne, burnuna, kulağına veya kürkündeki bir beneğe getirip tekerleği çevir: kamera doğrudan imlecin altındaki piksele kilitlenerek 18× derinleşir."
     },
@@ -160,7 +161,7 @@
       max: 23,
       is3D: false,
       name: "Kürk & Kıl Kökleri",
-      kicker: "Seviye 2 / 12 • Yakın Kürk Dokusu (18× – 300×)",
+      kicker: "Seviye 2 / 13 • Yakın Kürk Dokusu (18× – 300×)",
       title: "Türe Özgü Kürk Kılları ve Folikül Katmanı",
       desc: "Seçtiğin bölgeden kürkün içine daldıkça koruyucu üst kıllar, ısı yalıtımlı alt tüy lifleri ve kıl kökleri makro ölçekte ayrışır."
     },
@@ -170,7 +171,7 @@
       max: 34,
       is3D: false,
       name: "Kütikül & Melanin",
-      kicker: "Seviye 3 / 12 • Taramalı Kıl Yüzeyi (300× – 4.500×)",
+      kicker: "Seviye 3 / 13 • Taramalı Kıl Yüzeyi (300× – 4.500×)",
       title: "Keratin Kütikül Pulları ve Melanin Granülleri",
       desc: "Tek bir kıl telinin yüzeyindeki üst üste binmiş mikroskobik keratin pulları ile kürk rengini belirleyen koyu eumelanin ve altın feomelanin pigment kesecikleri görünür."
     },
@@ -180,7 +181,7 @@
       max: 45,
       is3D: false,
       name: "Kemik & Damar",
-      kicker: "Seviye 4 / 12 • Kemik Histolojisi & SEM (4.500× – 25.000×)",
+      kicker: "Seviye 4 / 13 • Kemik Histolojisi & SEM (4.500× – 25.000×)",
       title: "Haversian Osteon Halkaları, SEM Matrisi & Alyuvarlar",
       desc: "Deri altındaki kortikal kemik osteon halkaları, 10.000× elektron mikroskobundaki kalsiyum-fosfat gözenekleri ve kemik kılcal damarından akan canlı alyuvarlar ortaya çıkar."
     },
@@ -190,7 +191,7 @@
       max: 56,
       is3D: false,
       name: "Canlı Hücre",
-      kicker: "Seviye 5 / 12 • Konfokal Floresan Mikroskop (25.000× – 250.000×)",
+      kicker: "Seviye 5 / 13 • Konfokal Floresan Mikroskop (25.000× – 250.000×)",
       title: "Hücre İskeleti, Mitokondriler ve Çekirdek",
       desc: "Canlı bir kemik/deri hücresinin yeşil mikrotübül ağı, ATP enerjisi üreten parlak mitokondrileri ve genetik arşivi koruyan mavi çekirdeği görünür."
     },
@@ -200,7 +201,7 @@
       max: 66,
       is3D: true,
       name: "Kromozomlar (2n=38)",
-      kicker: "Seviye 6 / 12 • Kedigil Karyotipi (250.000× – 3×10⁶×)",
+      kicker: "Seviye 6 / 13 • Kedigil Karyotipi (250.000× – 3×10⁶×)",
       title: "38 Kromozom ve Çözülen Kromatin İplikleri",
       desc: "Hücre çekirdeğinin içinde kedigillere özgü 19 çift (2n=38) yoğunlaşmış kromozom yer alır; histon boncukları çözülerek DNA zincirini serbest bırakır. Sürükleyerek 3D çevirebilirsin."
     },
@@ -210,7 +211,7 @@
       max: 76,
       is3D: true,
       name: "DNA Çift Sarmalı",
-      kicker: "Seviye 7 / 12 • Moleküler Biyoloji (3×10⁶× – 5×10⁷×)",
+      kicker: "Seviye 7 / 13 • Moleküler Biyoloji (3×10⁶× – 5×10⁷×)",
       title: "3D DNA Çift Sarmalı ve Baz Çiftleri",
       desc: "Yaklaşık 2,5 milyar nükleotid baz çiftinden (A–T, G–C) oluşan 3 boyutlu çift sarmal bu türün av yeteneklerini ve kürk desenini kodlar. Sürükleyerek 360° döndür."
     },
@@ -220,7 +221,7 @@
       max: 86,
       is3D: true,
       name: "Protein & Molekül",
-      kicker: "Seviye 8 / 12 • Nanometre Ölçeği (5×10⁷× – 10⁹×)",
+      kicker: "Seviye 8 / 13 • Nanometre Ölçeği (5×10⁷× – 10⁹×)",
       title: "Keratin & Kolajen Molekül Kümesi",
       desc: "Kürkü ve kemiği ören proteinlerin Karbon (C), Azot (N), Oksijen (O), Kükürt (S) ve Hidrojen (H) atomları sıkı kovalent bağlarla 3 boyutlu örgü kurar."
     },
@@ -230,7 +231,7 @@
       max: 96,
       is3D: true,
       name: "Karbon-12 Atomu",
-      kicker: "Seviye 9 / 12 • Atomik Ölçek (10⁹× – 10¹²×)",
+      kicker: "Seviye 9 / 13 • Atomik Ölçek (10⁹× – 10¹²×)",
       title: "Karbon-12 (¹²C) Kuantum Bulutu ve Çekirdek",
       desc: "Merkez Karbon atomunun 1s ve 2p kuantum olasılık bulutu, dalga-parçacık ikiliğindeki 6 elektron ve merkezde titreşen 6 proton + 6 nötronluk çekirdek."
     },
@@ -240,7 +241,7 @@
       max: 105,
       is3D: true,
       name: "Proton & Kuarklar",
-      kicker: "Seviye 10 / 12 • Atomaltı Parçacık Fiziği (10¹²× – 10¹⁶×)",
+      kicker: "Seviye 10 / 13 • Atomaltı Parçacık Fiziği (10¹²× – 10¹⁶×)",
       title: "Protonun İçi: Yukarı (u), Aşağı (d) Kuarklar & Gluonlar",
       desc: "Atomun da ötesine geçtik! Tek bir protonun içinde güçlü nükleer kuvveti taşıyan gluon akı tüpleriyle birbirine kenetlenmiş 2 Yukarı (u) ve 1 Aşağı (d) kuark ışık hızına yakın titreşir."
     },
@@ -250,19 +251,29 @@
       max: 114,
       is3D: true,
       name: "Planck & Sicimler",
-      kicker: "Seviye 11 / 12 • Planck Ölçeği (10¹⁶× – 10³⁵×)",
+      kicker: "Seviye 11 / 13 • Planck Ölçeği (10¹⁶× – 10³⁵×)",
       title: "Kuantum Köpüğü, Calabi-Yau Kıvrımları ve Kozmik Sicimler",
       desc: "1,6 × 10⁻³⁵ metre sınırında uzay-zaman pürüzsüzlüğünü yitirir; kuantum köpüğü kabarcıkları ve 11 boyutlu uzayda titreşen 1D enerji sicimleri tekilliğe doğru bükülür."
     },
     {
       index: 11,
       min: 114,
-      max: 120,
+      max: 121,
       is3D: false,
       name: "Mutlak Öz (∞×)",
-      kicker: "Seviye 12 / 12 • Planck Ötesi Tekillik (< 10⁻³⁵ m)",
+      kicker: "Seviye 12 / 13 • Planck Ötesi Tekillik (< 10⁻³⁵ m)",
       title: "Evrenin Temel Yapı Taşı: (oh)",
-      desc: "Tüm fizik yasalarının, kuarkların ve kozmik sicimlerin en derininde yatan nihai gerçekliğe ulaştın. Yakınlaştırıp sürükleyerek detaylı inceleyebilirsin."
+      desc: "Tüm fizik yasalarının, kuarkların ve kozmik sicimlerin en derininde yatan (oh) tekilliğine ulaştın. Ama dur — daha da derine inebilirsin..."
+    },
+    {
+      index: 12,
+      min: 121,
+      max: 128,
+      is3D: false,
+      name: "En Son Boyut (∞²×)",
+      kicker: "Seviye 13 / 13 • Mutlak Final — Ötesi Yok (∞²×)",
+      title: "Her Şeyin En Sonu: Nihai Gerçeklik",
+      desc: "(oh) tekilliğini bile delip geçerek evrenin gerçek en dip katmanına ulaştın. Bundan daha derini yok — yakınlaştırıp sürükleyerek detaylı inceleyebilirsin."
     }
   ];
 
@@ -715,7 +726,16 @@
   }
 
   function getFinaleScale(lvl) {
-    const p = clamp((lvl - 114) / 6, 0, 1);
+    if (lvl <= 120) {
+      const p = clamp((lvl - 114) / 6, 0, 1);
+      return (0.78 + p * 0.22) * state.freeScale;
+    }
+    const exitP = clamp((lvl - 120) / 4, 0, 1);
+    return (1 + exitP * exitP * 2.1) * state.freeScale;
+  }
+
+  function getBeyondScale(lvl) {
+    const p = clamp((lvl - 121) / 7, 0, 1);
     return (0.76 + p * 0.24) * state.freeScale;
   }
 
@@ -727,6 +747,7 @@
     if (st.index === 3) return tunnelScale(lvl, 32, 39, 48);
     if (st.index === 4) return tunnelScale(lvl, 43, 50, 59);
     if (st.index === 11) return getFinaleScale(lvl);
+    if (st.index === 12) return getBeyondScale(lvl);
     return state.freeScale;
   }
 
@@ -794,6 +815,7 @@
   }
 
   function formatMagnification(lvl, freeMult) {
+    if (lvl >= 121.5) return "∞²× (Nihai)";
     if (lvl >= 115.0) return "∞× (Tekillik)";
     const exp = getExponent(lvl, freeMult);
     if (exp < 3) {
@@ -809,6 +831,7 @@
   }
 
   function formatPhysicalScale(lvl, freeMult) {
+    if (lvl >= 121.5) return "0 m (Ötesi Yok)";
     if (lvl >= 115.0) return "< 1,6 × 10⁻³⁵ m";
     const expM = -getExponent(lvl, freeMult);
     if (expM >= -0.3) return `${Math.pow(10, expM).toFixed(2)} m`;
@@ -1572,6 +1595,105 @@
     ctx.restore();
   }
 
+  // 13. EN SON FİNAL: (oh) ÖTESİ — MUTLAK SON KATMAN
+  function drawLayer13Beyond(lvl, alpha) {
+    if (alpha <= 0.005) return;
+    const img = loadImg("sci:quantumBeyond", SCIENTIFIC_MEDIA.quantumBeyond);
+    const localT = clamp((lvl - 119.5) / 8.5, 0, 1);
+    const sc = getBeyondScale(lvl);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "#060812";
+    ctx.fillRect(0, 0, W, H);
+
+    // Kozmik mavi-altın parıltı (shadowBlur olmadan 60 FPS!)
+    ctx.drawImage(SPRITES.dotCyan, W / 2 - 310, H / 2 + 24 - 310, 620, 620);
+    ctx.globalAlpha = alpha * 0.55;
+    ctx.drawImage(SPRITES.dotGold, W / 2 - 210, H / 2 + 24 - 210, 420, 420);
+    ctx.globalAlpha = alpha;
+
+    ctx.save();
+    ctx.translate(W / 2, H / 2 + 24);
+    ctx.rotate(-state.time * 0.22);
+    ctx.strokeStyle = "rgba(92, 198, 255, 0.34)";
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([12, 7]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 252, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.rotate(state.time * 0.38);
+    ctx.strokeStyle = "rgba(245, 198, 132, 0.22)";
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 9]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 268, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    if (isDrawableReady(img)) {
+      const [nw, nh] = drawableSize(img);
+      const padH = H * 0.78;
+      const aspect = nw / nh;
+      let drawH = padH;
+      let drawW = drawH * aspect;
+      if (drawW > W * 0.84) {
+        drawW = W * 0.84;
+        drawH = drawW / aspect;
+      }
+
+      const ox = state.panX * W * sc;
+      const oy = state.panY * H * sc;
+
+      ctx.save();
+      const iris = clamp(localT * 1.5, 0.1, 1);
+      if (iris < 0.99) {
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2 + 24, Math.max(24, iris * Math.hypot(W, H) * 0.58), 0, Math.PI * 2);
+        ctx.clip();
+      }
+
+      ctx.translate(W / 2 - ox, H / 2 + 24 - oy);
+      ctx.scale(sc, sc);
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.strokeStyle = "rgba(116, 214, 255, 0.78)";
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(-drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#AEE4FF";
+      ctx.font = "700 14px 'Source Sans 3', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Nihai Boyut Yükleniyor...", W / 2, H / 2 + 24);
+    }
+
+    const flash = Math.max(0, 1 - Math.abs(lvl - 121.8) / 2.2);
+    if (flash > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = flash * 0.72;
+      ctx.drawImage(SPRITES.dotCyan, W / 2 - 440, H / 2 - 320, 880, 640);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.globalAlpha = alpha * clamp((lvl - 122.0) / 2.5, 0, 1);
+    ctx.fillStyle = "rgba(8, 12, 22, 0.9)";
+    ctx.fillRect(W - 266, H - 64, 250, 48);
+    ctx.fillStyle = "#5CC6FF";
+    ctx.fillRect(W - 266, H - 64, 3, 48);
+    ctx.fillStyle = "#FAF7F0";
+    ctx.font = "700 12px 'Source Sans 3', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("NİHAİ GERÇEKLİK • EN SON KATMAN", W - 252, H - 43);
+    ctx.fillStyle = "#AEE4FF";
+    ctx.font = "500 11px 'Source Sans 3', sans-serif";
+    ctx.fillText("Ölçek: 0 m • Bundan Ötesi Yok", W - 252, H - 25);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
   function drawOpticsAndScaleBar(lvl) {
     ctx.save();
     ctx.strokeStyle = state.layerLocked ? "rgba(84, 181, 137, 0.5)" : "rgba(250, 247, 240, 0.24)";
@@ -1663,9 +1785,11 @@
       infoTitle.textContent = st.title;
       infoDesc.textContent = st.desc;
       speciesNoteEl.innerHTML =
-        st.index === 11
-          ? `<strong>Kuantum Keşif Kaydı:</strong> ${cat.name} dokusundan başlayıp kürk, kemik, hücre, 38 kromozom, DNA, Karbon-12 atomu, kuarklar ve Planck sicimlerini geçerek evrenin özüne ulaştın.`
-          : `<strong>${cat.name} Anatomi &amp; Mikro-Notu:</strong> ${prof.note}`;
+        st.index === 12
+          ? `<strong>Mutlak Final Kaydı:</strong> ${cat.name} dokusundan başlayıp atomu, kuarkları, Planck sicimlerini ve hatta <em>(oh)</em> tekilliğini bile geçerek en son gerçekliğe ulaştın.`
+          : st.index === 11
+            ? `<strong>Kuantum Keşif Kaydı:</strong> ${cat.name} dokusundan başlayıp kürk, kemik, hücre, 38 kromozom, DNA, Karbon-12 atomu, kuarklar ve Planck sicimlerini geçerek <em>(oh)</em> tekilliğine ulaştın — ama bir katman daha var!`
+            : `<strong>${cat.name} Anatomi &amp; Mikro-Notu:</strong> ${prof.note}`;
 
       stageTabsEl.querySelectorAll(".zoom-stage-btn").forEach((btn, idx) => {
         btn.classList.toggle("active", idx === st.index);
@@ -1716,7 +1840,8 @@
     drawLayer9CarbonAtom(lvl, smoothAlpha(lvl, 84, 88, 94.5, 99.5));
     drawLayer10Quarks(lvl, smoothAlpha(lvl, 94, 98, 103.5, 108.5));
     drawLayer11PlanckStrings(lvl, smoothAlpha(lvl, 103, 107, 112.5, 116.2));
-    drawLayer12Finale(lvl, smoothAlpha(lvl, 111.5, 115.2, 125, 130));
+    drawLayer12Finale(lvl, smoothAlpha(lvl, 111.5, 115.2, 119.5, 123.5));
+    drawLayer13Beyond(lvl, smoothAlpha(lvl, 119.5, 123.0, 132, 136));
 
     drawOpticsAndScaleBar(lvl);
   }
@@ -1762,7 +1887,10 @@
       state.subFocusY += (state.targetSubFocusY - state.subFocusY) * Math.min(1, dt * 8);
     } else {
       const activeSc = getActive2DScale(state.level);
-      const panLim = st.index === 11 ? effectivePanLimit(Math.max(1, state.freeScale)) : effectivePanLimit(activeSc);
+      const panLim =
+        st.index === 11 || st.index === 12
+          ? effectivePanLimit(Math.max(1, state.freeScale))
+          : effectivePanLimit(activeSc);
       state.targetPanX = clamp(state.targetPanX, -panLim, panLim);
       state.targetPanY = clamp(state.targetPanY, -panLim, panLim);
       state.panX += (state.targetPanX - state.panX) * Math.min(1, dt * 14);
@@ -2025,7 +2153,7 @@
           const deltaInv = 1 / oldFree - 1 / nextFree;
           state.targetPanX += nx * deltaInv;
           state.targetPanY += ny * deltaInv;
-        } else if (state.targetFreeScale > 1 && step < 0 && oldLevel >= 118) {
+        } else if (state.targetFreeScale > 1 && step < 0 && oldLevel >= MAX_LEVEL - 2) {
           const oldFree = state.targetFreeScale;
           const nextFree = clamp(oldFree * Math.pow(1.08, step), 1, 4.5);
           state.targetFreeScale = nextFree;
@@ -2074,7 +2202,7 @@
         state.targetSubFocusX = state.dragOriginX - dxNorm * 0.7;
         state.targetSubFocusY = state.dragOriginY - dyNorm * 0.7;
       } else {
-        const sc = Math.max(1, st.index === 11 ? state.freeScale : getActive2DScale(state.level));
+        const sc = Math.max(1, st.index === 11 || st.index === 12 ? state.freeScale : getActive2DScale(state.level));
         const dxNorm = (e.clientX - state.dragStartX) / rect.width;
         const dyNorm = (e.clientY - state.dragStartY) / rect.height;
         state.targetPanX = state.dragOriginX - dxNorm / sc;
@@ -2218,8 +2346,9 @@
 
   window.openAtomicZoom = openAtomicZoom;
 
-  // (oh) final görselini sayfa yüklenince hemen önbelleğe al (her Mac'te anında açılsın!)
+  // Final görsellerini sayfa yüklenince hemen önbelleğe al (her Mac'te anında açılsın!)
   loadImg("sci:quantumCore", SCIENTIFIC_MEDIA.quantumCore);
+  loadImg("sci:quantumBeyond", SCIENTIFIC_MEDIA.quantumBeyond);
 
   configureDpr();
   initControls();

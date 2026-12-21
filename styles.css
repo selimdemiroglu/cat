@@ -3675,6 +3675,14 @@ select {
   color: #f3c18c;
 }
 
+.zoom-stage-ultimate {
+  grid-column: 1 / -1;
+  border-color: rgba(92, 198, 255, 0.55);
+  background: linear-gradient(90deg, rgba(16, 26, 46, 0.92), rgba(26, 20, 44, 0.92), rgba(16, 26, 46, 0.92));
+  color: #a8e4ff;
+  letter-spacing: 0.08em;
+}
+
 .zoom-stage-btn:hover {
   border-color: var(--ng-white);
   color: var(--ng-white);
