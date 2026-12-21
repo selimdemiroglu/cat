@@ -14,7 +14,7 @@
 
   const W = 960;
   const H = 540;
-  const MAX_LEVEL = 128;
+  const MAX_LEVEL = 146;
   const ASSET_VER = "v4";
 
   // DOM Referansları
@@ -151,7 +151,7 @@
       max: 12,
       is3D: false,
       name: "Canlı Hayvan",
-      kicker: "Seviye 1 / 13 • Makro Görünüm (1× – 18×)",
+      kicker: "Seviye 1 • Makro Görünüm (1× – 18×)",
       title: "Canlı Hayvan ve Dış Anatomi",
       desc: "İmleci tam olarak gözüne, burnuna, kulağına veya kürkündeki bir beneğe getirip tekerleği çevir: kamera doğrudan imlecin altındaki piksele kilitlenerek 18× derinleşir."
     },
@@ -161,7 +161,7 @@
       max: 23,
       is3D: false,
       name: "Kürk & Kıl Kökleri",
-      kicker: "Seviye 2 / 13 • Yakın Kürk Dokusu (18× – 300×)",
+      kicker: "Seviye 2 • Yakın Kürk Dokusu (18× – 300×)",
       title: "Türe Özgü Kürk Kılları ve Folikül Katmanı",
       desc: "Seçtiğin bölgeden kürkün içine daldıkça koruyucu üst kıllar, ısı yalıtımlı alt tüy lifleri ve kıl kökleri makro ölçekte ayrışır."
     },
@@ -171,7 +171,7 @@
       max: 34,
       is3D: false,
       name: "Kütikül & Melanin",
-      kicker: "Seviye 3 / 13 • Taramalı Kıl Yüzeyi (300× – 4.500×)",
+      kicker: "Seviye 3 • Taramalı Kıl Yüzeyi (300× – 4.500×)",
       title: "Keratin Kütikül Pulları ve Melanin Granülleri",
       desc: "Tek bir kıl telinin yüzeyindeki üst üste binmiş mikroskobik keratin pulları ile kürk rengini belirleyen koyu eumelanin ve altın feomelanin pigment kesecikleri görünür."
     },
@@ -181,7 +181,7 @@
       max: 45,
       is3D: false,
       name: "Kemik & Damar",
-      kicker: "Seviye 4 / 13 • Kemik Histolojisi & SEM (4.500× – 25.000×)",
+      kicker: "Seviye 4 • Kemik Histolojisi & SEM (4.500× – 25.000×)",
       title: "Haversian Osteon Halkaları, SEM Matrisi & Alyuvarlar",
       desc: "Deri altındaki kortikal kemik osteon halkaları, 10.000× elektron mikroskobundaki kalsiyum-fosfat gözenekleri ve kemik kılcal damarından akan canlı alyuvarlar ortaya çıkar."
     },
@@ -191,7 +191,7 @@
       max: 56,
       is3D: false,
       name: "Canlı Hücre",
-      kicker: "Seviye 5 / 13 • Konfokal Floresan Mikroskop (25.000× – 250.000×)",
+      kicker: "Seviye 5 • Konfokal Floresan Mikroskop (25.000× – 250.000×)",
       title: "Hücre İskeleti, Mitokondriler ve Çekirdek",
       desc: "Canlı bir kemik/deri hücresinin yeşil mikrotübül ağı, ATP enerjisi üreten parlak mitokondrileri ve genetik arşivi koruyan mavi çekirdeği görünür."
     },
@@ -201,7 +201,7 @@
       max: 66,
       is3D: true,
       name: "Kromozomlar (2n=38)",
-      kicker: "Seviye 6 / 13 • Kedigil Karyotipi (250.000× – 3×10⁶×)",
+      kicker: "Seviye 6 • Kedigil Karyotipi (250.000× – 3×10⁶×)",
       title: "38 Kromozom ve Çözülen Kromatin İplikleri",
       desc: "Hücre çekirdeğinin içinde kedigillere özgü 19 çift (2n=38) yoğunlaşmış kromozom yer alır; histon boncukları çözülerek DNA zincirini serbest bırakır. Sürükleyerek 3D çevirebilirsin."
     },
@@ -211,7 +211,7 @@
       max: 76,
       is3D: true,
       name: "DNA Çift Sarmalı",
-      kicker: "Seviye 7 / 13 • Moleküler Biyoloji (3×10⁶× – 5×10⁷×)",
+      kicker: "Seviye 7 • Moleküler Biyoloji (3×10⁶× – 5×10⁷×)",
       title: "3D DNA Çift Sarmalı ve Baz Çiftleri",
       desc: "Yaklaşık 2,5 milyar nükleotid baz çiftinden (A–T, G–C) oluşan 3 boyutlu çift sarmal bu türün av yeteneklerini ve kürk desenini kodlar. Sürükleyerek 360° döndür."
     },
@@ -221,7 +221,7 @@
       max: 86,
       is3D: true,
       name: "Protein & Molekül",
-      kicker: "Seviye 8 / 13 • Nanometre Ölçeği (5×10⁷× – 10⁹×)",
+      kicker: "Seviye 8 • Nanometre Ölçeği (5×10⁷× – 10⁹×)",
       title: "Keratin & Kolajen Molekül Kümesi",
       desc: "Kürkü ve kemiği ören proteinlerin Karbon (C), Azot (N), Oksijen (O), Kükürt (S) ve Hidrojen (H) atomları sıkı kovalent bağlarla 3 boyutlu örgü kurar."
     },
@@ -231,7 +231,7 @@
       max: 96,
       is3D: true,
       name: "Karbon-12 Atomu",
-      kicker: "Seviye 9 / 13 • Atomik Ölçek (10⁹× – 10¹²×)",
+      kicker: "Seviye 9 • Atomik Ölçek (10⁹× – 10¹²×)",
       title: "Karbon-12 (¹²C) Kuantum Bulutu ve Çekirdek",
       desc: "Merkez Karbon atomunun 1s ve 2p kuantum olasılık bulutu, dalga-parçacık ikiliğindeki 6 elektron ve merkezde titreşen 6 proton + 6 nötronluk çekirdek."
     },
@@ -241,7 +241,7 @@
       max: 105,
       is3D: true,
       name: "Proton & Kuarklar",
-      kicker: "Seviye 10 / 13 • Atomaltı Parçacık Fiziği (10¹²× – 10¹⁶×)",
+      kicker: "Seviye 10 • Atomaltı Parçacık Fiziği (10¹²× – 10¹⁶×)",
       title: "Protonun İçi: Yukarı (u), Aşağı (d) Kuarklar & Gluonlar",
       desc: "Atomun da ötesine geçtik! Tek bir protonun içinde güçlü nükleer kuvveti taşıyan gluon akı tüpleriyle birbirine kenetlenmiş 2 Yukarı (u) ve 1 Aşağı (d) kuark ışık hızına yakın titreşir."
     },
@@ -251,27 +251,27 @@
       max: 114,
       is3D: true,
       name: "Planck & Sicimler",
-      kicker: "Seviye 11 / 13 • Planck Ölçeği (10¹⁶× – 10³⁵×)",
+      kicker: "Seviye 11 • Planck Ölçeği (10¹⁶× – 10³⁵×)",
       title: "Kuantum Köpüğü, Calabi-Yau Kıvrımları ve Kozmik Sicimler",
       desc: "1,6 × 10⁻³⁵ metre sınırında uzay-zaman pürüzsüzlüğünü yitirir; kuantum köpüğü kabarcıkları ve 11 boyutlu uzayda titreşen 1D enerji sicimleri tekilliğe doğru bükülür."
     },
     {
       index: 11,
       min: 114,
-      max: 121,
+      max: 132,
       is3D: false,
       name: "Mutlak Öz (∞×)",
-      kicker: "Seviye 12 / 13 • Planck Ötesi Tekillik (< 10⁻³⁵ m)",
+      kicker: "Seviye 12 • Planck Ötesi Tekillik (< 10⁻³⁵ m)",
       title: "Evrenin Temel Yapı Taşı: (oh)",
-      desc: "Tüm fizik yasalarının, kuarkların ve kozmik sicimlerin en derininde yatan (oh) tekilliğine ulaştın. Ama dur — daha da derine inebilirsin..."
+      desc: "Tüm fizik yasalarının, kuarkların ve kozmik sicimlerin en derininde yatan nihai gerçekliğe ulaştın. Yakınlaştırıp sürükleyerek detaylı inceleyebilirsin."
     },
     {
       index: 12,
-      min: 121,
-      max: 128,
+      min: 132,
+      max: 146,
       is3D: false,
       name: "En Son Boyut (∞²×)",
-      kicker: "Seviye 13 / 13 • Mutlak Final — Ötesi Yok (∞²×)",
+      kicker: "Seviye 13 • Mutlak Final — Ötesi Yok (∞²×)",
       title: "Her Şeyin En Sonu: Nihai Gerçeklik",
       desc: "(oh) tekilliğini bile delip geçerek evrenin gerçek en dip katmanına ulaştın. Bundan daha derini yok — yakınlaştırıp sürükleyerek detaylı inceleyebilirsin."
     }
@@ -726,16 +726,16 @@
   }
 
   function getFinaleScale(lvl) {
-    if (lvl <= 120) {
-      const p = clamp((lvl - 114) / 6, 0, 1);
-      return (0.78 + p * 0.22) * state.freeScale;
+    if (lvl <= 129) {
+      const p = clamp((lvl - 114) / 15, 0, 1);
+      return (0.78 + p * 0.30) * state.freeScale;
     }
-    const exitP = clamp((lvl - 120) / 4, 0, 1);
-    return (1 + exitP * exitP * 2.1) * state.freeScale;
+    const exitP = clamp((lvl - 129) / 6, 0, 1);
+    return (1.08 + exitP * exitP * 2.4) * state.freeScale;
   }
 
   function getBeyondScale(lvl) {
-    const p = clamp((lvl - 121) / 7, 0, 1);
+    const p = clamp((lvl - 132) / 12, 0, 1);
     return (0.76 + p * 0.24) * state.freeScale;
   }
 
@@ -815,7 +815,7 @@
   }
 
   function formatMagnification(lvl, freeMult) {
-    if (lvl >= 121.5) return "∞²× (Nihai)";
+    if (lvl >= 133.0) return "∞²× (Nihai)";
     if (lvl >= 115.0) return "∞× (Tekillik)";
     const exp = getExponent(lvl, freeMult);
     if (exp < 3) {
@@ -831,7 +831,7 @@
   }
 
   function formatPhysicalScale(lvl, freeMult) {
-    if (lvl >= 121.5) return "0 m (Ötesi Yok)";
+    if (lvl >= 133.0) return "0 m (Ötesi Yok)";
     if (lvl >= 115.0) return "< 1,6 × 10⁻³⁵ m";
     const expM = -getExponent(lvl, freeMult);
     if (expM >= -0.3) return `${Math.pow(10, expM).toFixed(2)} m`;
@@ -1599,7 +1599,7 @@
   function drawLayer13Beyond(lvl, alpha) {
     if (alpha <= 0.005) return;
     const img = loadImg("sci:quantumBeyond", SCIENTIFIC_MEDIA.quantumBeyond);
-    const localT = clamp((lvl - 119.5) / 8.5, 0, 1);
+    const localT = clamp((lvl - 130.0) / 10.0, 0, 1);
     const sc = getBeyondScale(lvl);
 
     ctx.save();
@@ -1668,7 +1668,7 @@
       ctx.fillText("Nihai Boyut Yükleniyor...", W / 2, H / 2 + 24);
     }
 
-    const flash = Math.max(0, 1 - Math.abs(lvl - 121.8) / 2.2);
+    const flash = Math.max(0, 1 - Math.abs(lvl - 133.2) / 2.6);
     if (flash > 0.02) {
       ctx.save();
       ctx.globalAlpha = flash * 0.72;
@@ -1677,7 +1677,7 @@
     }
 
     ctx.save();
-    ctx.globalAlpha = alpha * clamp((lvl - 122.0) / 2.5, 0, 1);
+    ctx.globalAlpha = alpha * clamp((lvl - 133.5) / 3.0, 0, 1);
     ctx.fillStyle = "rgba(8, 12, 22, 0.9)";
     ctx.fillRect(W - 266, H - 64, 250, 48);
     ctx.fillStyle = "#5CC6FF";
@@ -1780,7 +1780,7 @@
     if (force || stageChanged) {
       titleEl.textContent = `${cat.name} — Atoma ve Ötesine Yakınlaştırma`;
       catSelect.value = cat.id;
-      stageReadout.textContent = `${st.index + 1} / ${STAGES.length} • ${st.name}`;
+      stageReadout.textContent = `Seviye ${st.index + 1} • ${st.name}`;
       infoKicker.textContent = st.kicker;
       infoTitle.textContent = st.title;
       infoDesc.textContent = st.desc;
@@ -1788,12 +1788,14 @@
         st.index === 12
           ? `<strong>Mutlak Final Kaydı:</strong> ${cat.name} dokusundan başlayıp atomu, kuarkları, Planck sicimlerini ve hatta <em>(oh)</em> tekilliğini bile geçerek en son gerçekliğe ulaştın.`
           : st.index === 11
-            ? `<strong>Kuantum Keşif Kaydı:</strong> ${cat.name} dokusundan başlayıp kürk, kemik, hücre, 38 kromozom, DNA, Karbon-12 atomu, kuarklar ve Planck sicimlerini geçerek <em>(oh)</em> tekilliğine ulaştın — ama bir katman daha var!`
+            ? `<strong>Kuantum Keşif Kaydı:</strong> ${cat.name} dokusundan başlayıp kürk, kemik, hücre, 38 kromozom, DNA, Karbon-12 atomu, kuarklar ve Planck sicimlerini geçerek evrenin özüne ulaştın.`
             : `<strong>${cat.name} Anatomi &amp; Mikro-Notu:</strong> ${prof.note}`;
 
-      stageTabsEl.querySelectorAll(".zoom-stage-btn").forEach((btn, idx) => {
-        btn.classList.toggle("active", idx === st.index);
-      });
+      if (stageTabsEl) {
+        stageTabsEl.querySelectorAll(".zoom-stage-btn").forEach((btn, idx) => {
+          btn.classList.toggle("active", idx === st.index);
+        });
+      }
 
       if (lockBtn) {
         lockBtn.classList.toggle("is-locked", state.layerLocked);
@@ -1840,8 +1842,8 @@
     drawLayer9CarbonAtom(lvl, smoothAlpha(lvl, 84, 88, 94.5, 99.5));
     drawLayer10Quarks(lvl, smoothAlpha(lvl, 94, 98, 103.5, 108.5));
     drawLayer11PlanckStrings(lvl, smoothAlpha(lvl, 103, 107, 112.5, 116.2));
-    drawLayer12Finale(lvl, smoothAlpha(lvl, 111.5, 115.2, 119.5, 123.5));
-    drawLayer13Beyond(lvl, smoothAlpha(lvl, 119.5, 123.0, 132, 136));
+    drawLayer12Finale(lvl, smoothAlpha(lvl, 111.5, 115.2, 129.0, 134.5));
+    drawLayer13Beyond(lvl, smoothAlpha(lvl, 130.0, 135.0, 150, 155));
 
     drawOpticsAndScaleBar(lvl);
   }
@@ -1862,7 +1864,7 @@
     if (state.autoDiving) {
       state.layerLocked = false;
       state.targetFreeScale = 1;
-      const speedMult = state.level > 95 ? 0.85 : 1.0;
+      const speedMult = state.level >= 114 && state.level < 133 ? 0.58 : state.level > 95 ? 0.85 : 1.0;
       state.targetLevel = clamp(state.targetLevel + dt * 3.5 * speedMult, 0, MAX_LEVEL);
       if (state.targetLevel >= MAX_LEVEL) state.autoDiving = false;
     } else if (state.holdDir !== 0) {
@@ -2028,19 +2030,21 @@
       syncZoomUI(true);
     });
 
-    stageTabsEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-zoom-target]");
-      if (!btn) return;
-      state.autoDiving = false;
-      state.targetLevel = clamp(Number(btn.dataset.zoomTarget), 0, MAX_LEVEL);
-      state.targetFreeScale = 1;
-      state.targetPanX = 0;
-      state.targetPanY = 0;
-      state.targetSubFocusX = 0;
-      state.targetSubFocusY = 0;
-      state.portalNx = 0;
-      state.portalNy = 0;
-    });
+    if (stageTabsEl) {
+      stageTabsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-zoom-target]");
+        if (!btn) return;
+        state.autoDiving = false;
+        state.targetLevel = clamp(Number(btn.dataset.zoomTarget), 0, MAX_LEVEL);
+        state.targetFreeScale = 1;
+        state.targetPanX = 0;
+        state.targetPanY = 0;
+        state.targetSubFocusX = 0;
+        state.targetSubFocusY = 0;
+        state.portalNx = 0;
+        state.portalNy = 0;
+      });
+    }
 
     autoDiveBtn.addEventListener("click", () => {
       if (state.autoDiving) {
@@ -2118,6 +2122,9 @@
         }
 
         const oldLevel = state.targetLevel;
+        if (oldLevel >= 114 && oldLevel < 133 && step > 0) {
+          step *= 0.72;
+        }
         const nextLevel = clamp(oldLevel + step, 0, MAX_LEVEL);
         const oldStage = currentStage(oldLevel);
         const nextStage = currentStage(nextLevel);
